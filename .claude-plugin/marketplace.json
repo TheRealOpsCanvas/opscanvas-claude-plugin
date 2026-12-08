@@ -1,0 +1,13 @@
+{
+  "name": "opscanvas",
+  "owner": {
+    "name": "OpsCanvas"
+  },
+  "plugins": [
+    {
+      "name": "opscanvas",
+      "source": "./",
+      "description": "Findings evaluation, planning, and verification engine for the practitioner's own agent harness."
+    }
+  ]
+}

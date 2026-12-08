@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "opscanvas": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/launcher/opscanvas.mjs",
+        "mcp",
+        "--harness",
+        "claude"
+      ]
+    }
+  }
+}

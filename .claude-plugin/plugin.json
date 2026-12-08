@@ -1,0 +1,11 @@
+{
+  "name": "opscanvas",
+  "displayName": "OpsCanvas",
+  "author": {
+    "name": "OpsCanvas"
+  },
+  "version": "0.2.1",
+  "description": "Findings evaluation, planning, and verification engine for the practitioner's own agent harness.",
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/TheRealOpsCanvas/opscanvas-operator"
+}

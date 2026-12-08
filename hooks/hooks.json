@@ -1,0 +1,51 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/launcher/opscanvas.mjs",
+              "discovery-hook",
+              "claude"
+            ]
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/launcher/opscanvas.mjs",
+              "discovery-hook",
+              "session-start",
+              "claude"
+            ]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(?:mcp__opscanvas|mcp__plugin_opscanvas_opscanvas|mcp__ocoperator|mcp__plugin_opscanvas_ocoperator)__.*$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/launcher/opscanvas.mjs",
+              "session-hook",
+              "claude"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
