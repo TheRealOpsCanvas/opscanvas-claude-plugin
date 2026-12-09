@@ -4,8 +4,26 @@
   "author": {
     "name": "OpsCanvas"
   },
-  "version": "0.2.1",
-  "description": "Findings evaluation, planning, and verification engine for the practitioner's own agent harness.",
+  "version": "0.2.2",
+  "description": "Cloud estate for your agents",
   "license": "GPL-3.0-only",
-  "repository": "https://github.com/TheRealOpsCanvas/opscanvas-operator"
+  "repository": "https://github.com/TheRealOpsCanvas/opscanvas-claude-plugin",
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "packages.opscanvas.io",
+      "registry.npmjs.org",
+      "user-svc.opscanvas-prod.production.opscanvas.io",
+      "app.opscanvas.io",
+      "*.amazonaws.com",
+      "management.azure.com",
+      "graph.microsoft.com",
+      "login.microsoftonline.com",
+      "*.blob.core.windows.net",
+      "*.googleapis.com",
+      "github.com",
+      "api.github.com",
+      "gitlab.com"
+    ]
+  }
 }

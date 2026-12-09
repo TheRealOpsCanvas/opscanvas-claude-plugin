@@ -235,6 +235,70 @@ the remaining settings and collection steps. The final summary says cost schedul
 attention; it does not claim the schedule is healthy. Fix the reported scheduler issue and run
 `opscanvas setup` again to retry. A daemon that cannot start or answer still stops setup.
 
+## What OpsCanvas downloads, sends, and connects to
+
+OpsCanvas runs on your computer. Its background process, its MCP server, the plugin's hooks and
+the browser app talk to each other only on `127.0.0.1`. What it learns about your estate
+(topology, cost data, identities and your answers) is kept in its data directory, listed under
+[Data retained after uninstall](#data-retained-after-uninstall). This is everything it reaches
+beyond your computer, and when.
+
+**The OpsCanvas binary, once per version.** The npm package and the Claude Code plugin carry a
+small Node launcher, not OpsCanvas itself. The first time a version runs, the launcher downloads
+the compiled binary for your platform from `packages.opscanvas.io`. It checks the download's
+SHA-256 checksum against the one listed for that platform in the package's own `package.json`
+(`opscanvasBinaries`), and refuses a binary that does not match. It keeps the verified binary in
+its cache and does not download that version again. The binary is the OpsCanvas background
+process, MCP server and command line in one executable, the same for both routes. To download it
+from your own mirror instead, see [Network and proxy configuration](#network-and-proxy-configuration).
+
+**Update checks.** The background process asks `registry.npmjs.org` for the latest published
+version of `@opscanvas/opscanvas`, at most every four hours, so it can tell you when an update is
+out. The request carries nothing about you or your estate. To turn it off, run setup with
+`--no-update-check`.
+
+**Usage telemetry, only if you agree to it.** Setup asks whether to share usage telemetry when you
+run it in a terminal. The suggested answer is yes, and nothing is sent until you give it. Setup run
+through `/opscanvas:setup` or another agent has no terminal, so it does not ask and leaves your
+answer as it was: on a computer where nobody has answered yes, nothing is sent, and once someone
+has, events are sent however OpsCanvas is used, agents included. When you agree, the background
+process sends a small event to the OpsCanvas user service at
+`user-svc.opscanvas-prod.production.opscanvas.io` each time a tool is called, setup runs, an
+identity is found, approved or removed, a cost import publishes, or a harness hands OpsCanvas
+session details it cannot read. Each event carries a random installation id made on your
+computer, the OpsCanvas version, your platform and the event's kind. Some kinds add a tool or
+provider name, an outcome such as `approved`, a fixed diagnostic reason or a harness name. A cost
+import adds the range its duration, row count and database size fell in, such as `10k_to_100k`
+rows, never the numbers. No event carries repository contents, prompts, topology, cost figures, account ids or
+credentials. To stop it, run setup in a terminal again and answer no.
+
+**Your OpsCanvas account, Teams and feedback, only when you use them.** Signing in opens
+`app.opscanvas.io` in your browser, and the background process exchanges sign-in tokens with the
+OpsCanvas user service. A Team workspace sends that service the topology you publish to the Team
+and downloads the topology the Team shares. Feedback you submit in the browser app is sent with
+the installation id, the OpsCanvas version and your platform.
+
+**Your cloud and your code, with your own credentials.** Each of these starts with something you
+do: setting up a cost source, approving an identity, or asking for repositories to be analyzed.
+Each request goes from your computer straight to the provider, not through OpsCanvas:
+
+- Cost from AWS: the AWS APIs (`*.amazonaws.com`) for the data export, its CloudFormation stack
+  and the S3 bucket it writes to, through your AWS profile.
+- Cost from Azure: Azure Resource Manager (`management.azure.com`), Microsoft Graph
+  (`graph.microsoft.com`) and the export's storage account (`*.blob.core.windows.net`), through
+  your Azure CLI sign-in (`login.microsoftonline.com`).
+- Checking an identity you approve: `aws`, `az`, `gcloud`, `gh`, `glab` or `kubectl`, which reach
+  that provider (`*.googleapis.com`, `github.com`, `gitlab.com`, or your own GitHub or GitLab
+  host) or your cluster's API server.
+- Analyzing your repositories: `git`, with your existing Git credentials, against the remotes of
+  the repositories you asked OpsCanvas to scan, whether or not you approved an identity. When an
+  analysis names a CI variable a pipeline's cloud identity comes from, OpsCanvas reads that
+  variable with your own `gh` or `glab` from GitHub's or GitLab's API, or from your own GitHub or
+  GitLab host. It keeps a value only where it completes that identity, and a masked value only
+  where it is a bare account, project or subscription id that holds no credential.
+
+The Claude Code plugin lists these hosts under `network.hosts` in its `plugin.json`.
+
 ## Network and proxy configuration
 
 The first invocation downloads a platform-specific binary and verifies it against a checksum

@@ -3,11 +3,12 @@
   "owner": {
     "name": "OpsCanvas"
   },
+  "description": "Cloud estate for your agents",
   "plugins": [
     {
       "name": "opscanvas",
       "source": "./",
-      "description": "Findings evaluation, planning, and verification engine for the practitioner's own agent harness."
+      "description": "Cloud estate for your agents"
     }
   ]
 }

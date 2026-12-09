@@ -1,0 +1,2335 @@
+/* The confirmation surface.
+ *
+ * One repository or Environment at a time, rendered as the thing it is with
+ * its candidates as its fields, beside the list of every unit in the stage.
+ *
+ * Styled against semantic roles only. A page reaching for a palette value is
+ * telling you a role is missing; the type marks are the one exception and say
+ * why where they are defined.
+ */
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.review-muted {
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.review-hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg-brand);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  cursor: pointer;
+}
+
+.review-link:hover {
+  text-decoration: underline;
+}
+
+.review-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
+.review-chip--suggest {
+  border-color: var(--border-brand);
+  background: var(--bg-info);
+  color: var(--fg-brand);
+  font-weight: var(--fw-medium);
+}
+
+.review-chip--done {
+  border-color: var(--status-success);
+  background: var(--bg-success);
+  color: var(--fg);
+}
+
+.review-chip .review-link {
+  font-size: var(--fs-caption);
+}
+
+/* ── Registration, in the page header ─────────────────────────────────── */
+
+.registration-chip {
+  position: relative;
+}
+
+.registration-chip-toggle {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+
+.registration-chip-toggle strong {
+  color: var(--fg-brand);
+  font-weight: var(--fw-semibold);
+}
+
+/* Over the page rather than in its flow, so opening it moves nothing. */
+.registration-chip-popover {
+  position: absolute;
+  z-index: 35;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: min(26rem, 90vw);
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+/* ── Stage indicator ──────────────────────────────────────────────────── */
+
+.review-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.review-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.review-stage.is-open {
+  border-color: var(--border-brand);
+  box-shadow: inset 0 -3px 0 var(--border-brand);
+}
+
+.review-stage-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.review-stage-open {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-stage-open:hover strong {
+  color: var(--fg-brand);
+}
+
+.review-stage-step {
+  display: inline-grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.review-stage.is-open .review-stage-step {
+  background: var(--bg-brand);
+  color: var(--fg-on-brand);
+}
+
+.review-stage.is-done .review-stage-step {
+  background: var(--status-success);
+  color: var(--fg-on-brand);
+}
+
+.review-stage-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.review-stage-text strong {
+  font-weight: var(--fw-semibold);
+}
+
+.review-stage-text small {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-stage-meter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-left: calc(24px + var(--space-3));
+}
+
+.review-meter {
+  display: flex;
+  width: 90px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+}
+
+.review-meter i {
+  display: block;
+  height: 100%;
+}
+
+.review-meter-done {
+  background: var(--status-success);
+}
+
+.review-meter-needs {
+  background: var(--border-warning);
+}
+
+.review-add-now {
+  font-weight: var(--fw-semibold);
+}
+
+/* ── Workspace: the unit list beside the card ─────────────────────────── */
+
+.review-workspace {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.review-unit-summary {
+  display: none;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.review-rail {
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.review-rail-heading {
+  margin: var(--space-1) var(--space-2) var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.review-rail-note {
+  margin: var(--space-3) var(--space-2) 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-unit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-unit:hover {
+  background: var(--surface-hover);
+}
+
+.review-unit.is-current {
+  border-color: var(--border-brand);
+  background: var(--surface-selected);
+}
+
+.review-unit-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.review-unit-label {
+  overflow: hidden;
+  font-size: var(--fs-body-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-unit-text small {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.25;
+}
+
+.review-unit-state {
+  display: inline-grid;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+}
+
+.review-unit-state--confirmed {
+  border-color: var(--status-success);
+  background: var(--status-success);
+  color: var(--fg-on-brand);
+}
+
+.review-unit-state--reviewing {
+  border-color: var(--border-brand);
+}
+
+.review-unit-state--needs_input {
+  border-color: var(--border-warning);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+}
+
+.review-work {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* ── The card ─────────────────────────────────────────────────────────── */
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-brand);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.review-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-muted);
+}
+
+.review-identity-main {
+  min-width: 0;
+}
+
+.review-identity-main h3 {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+
+.review-identity-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Which checkout a fact was read from. Monospace because it is a path, and
+ * clipped because it is not worth wrapping the header for. */
+.review-mono {
+  display: block;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-pipeline-head .review-mono {
+  display: inline;
+}
+
+/* The square letter saying what kind of thing a row is about. These name
+ * palette values directly, which nothing else here does: the marks are a fixed
+ * vocabulary of entity kinds rather than a role that could mean something else
+ * on another page. */
+.review-type-mark {
+  display: inline-grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1.5px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.review-type-mark--sm {
+  flex-basis: 20px;
+  width: 20px;
+  height: 20px;
+  border-width: 1px;
+  font-size: 10px;
+}
+
+.review-type-mark--repo {
+  color: var(--oc-purple);
+  background: color-mix(in srgb, var(--oc-purple) 9%, var(--bg-card));
+}
+
+/* Filled, so the Environment reads as the subject and not as one more Repo. */
+.review-type-mark--environment {
+  border-color: var(--oc-purple);
+  background: var(--oc-purple);
+  color: var(--fg-on-brand);
+}
+
+.review-type-mark--application {
+  color: var(--oc-blue);
+  background: var(--bg-info);
+}
+
+.review-type-mark--service {
+  color: var(--oc-green);
+  background: var(--bg-success);
+}
+
+.review-type-mark--pipeline {
+  color: var(--topology-pipeline);
+  background: color-mix(in srgb, var(--topology-pipeline) 10%, var(--bg-card));
+}
+
+/* A Connected System at the far end of a delivery. */
+.review-system-mark {
+  display: inline-grid;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--topology-system);
+  color: var(--topology-system-glyph);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+}
+
+.review-section {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.review-section:last-child {
+  border-bottom: none;
+}
+
+.review-subhead {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.review-subhead:first-of-type {
+  margin-top: 0;
+}
+
+.review-section h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-body);
+}
+
+.review-count {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+/* One exclusive answer of three, drawn as one segmented control. */
+.review-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.review-choices label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.review-choices label:last-child {
+  border-right: none;
+}
+
+.review-choices label.is-chosen {
+  background: var(--surface-selected);
+  box-shadow: inset 0 0 0 1.5px var(--border-brand);
+}
+
+.review-choices label span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.review-choices strong {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+}
+
+.review-choices small {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-normal);
+}
+
+.review-choices input,
+.review-iac input {
+  margin-top: 3px;
+  accent-color: var(--oc-blue);
+}
+
+@media (max-width: 60rem) {
+  .review-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-choices label {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* What else it holds: the independent "and also", beneath the answer rather
+   than beside it. */
+.review-holds {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: none;
+}
+
+.review-holds legend {
+  padding: 0;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+}
+
+.review-holds-options {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+
+.review-holds .review-iac {
+  margin-top: var(--space-2);
+}
+
+.review-iac {
+  margin-top: 0;
+}
+
+.review-iac {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--fs-body-sm);
+  cursor: pointer;
+}
+
+.review-iac input {
+  margin-top: 0;
+}
+
+/* Why a question is being asked, on request. */
+.review-explainer {
+  position: relative;
+  display: inline-block;
+  font-weight: var(--fw-regular);
+}
+
+.review-explainer-toggle {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-caption);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.review-explainer-toggle:hover,
+.review-explainer-toggle[aria-expanded="true"] {
+  border-color: var(--border-brand);
+  color: var(--fg-brand);
+}
+
+.review-explainer-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Over the card rather than pushing it open, so the answers do not move. */
+.review-explainer-body {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  display: block;
+  width: max-content;
+  max-width: min(46ch, 80vw);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-relaxed);
+  white-space: normal;
+}
+
+.review-explainer-body[hidden] {
+  display: none;
+}
+
+/* Spans the gap above the panel, so the pointer can move from the toggle onto
+   the panel without leaving the explainer and closing it. */
+.review-explainer-body::before {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: calc(var(--space-2) + 1px);
+  content: "";
+}
+
+/* A fact's fields side by side, and what can be done to it at the end of
+ * them, aligned on the controls' bottom edge. */
+.review-fact-row,
+.review-add-form,
+.review-environment-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.review-fact-row + .review-fact-row {
+  margin-top: var(--space-2);
+}
+
+.review-fact-row > .field,
+.review-fact-row > .review-picker,
+.review-add-form > .field,
+.review-add-form > .review-picker,
+.review-environment-row > .field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.review-fact-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* `.button` pins itself to the start of its container, which is wrong for one
+ * standing beside a field. */
+.review-add-form > .button,
+.review-fact-actions > .button {
+  flex: 0 0 auto;
+  align-self: auto;
+}
+
+.review-fact-tick {
+  flex: 0 0 auto;
+  margin-bottom: var(--space-3);
+}
+
+.review-help-slot {
+  flex: 0 0 auto;
+  margin-bottom: var(--space-3);
+}
+
+.review-ignored-note {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-warning);
+  border-radius: var(--radius-md);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+  font-size: var(--fs-body-sm);
+}
+
+.review-fact-row.is-excluded input:not([type="checkbox"]),
+.review-environment-row.is-excluded input:not([type="checkbox"]) {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.review-fact-hint {
+  flex: 1 0 100%;
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-fact-problem {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--fg-warning);
+  font-size: var(--fs-caption);
+}
+
+.review-fact-problem::before {
+  content: "⚠ ";
+}
+
+/* The field the forward act is waiting on, marked where it is. */
+.is-marked {
+  outline: 2px solid var(--border-warning);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.review-picker.is-needed .solid-select-control {
+  border-color: var(--border-warning);
+  background: var(--bg-warning);
+}
+
+.review-picker.is-needed .field-label::after {
+  content: " · required";
+  color: var(--fg-warning);
+  font-weight: var(--fw-regular);
+}
+
+.review-problem {
+  margin: var(--space-1) 0 0;
+  color: var(--status-error);
+  font-size: var(--fs-caption);
+}
+
+.review-empty {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.review-card-blockers {
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--fg-warning);
+  font-size: var(--fs-body-sm);
+}
+
+.review-card-blockers p {
+  margin: 0;
+}
+
+/* An edge is a claim to accept or reject, so it gets a line rather than a card. */
+.review-relationship {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-body-sm);
+}
+
+.review-relationship > label {
+  display: flex;
+  /* Zero basis and no minimum, so long text wraps inside the label rather
+     than pushing the evidence button onto a line of its own. */
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.review-relationship > label span {
+  overflow-wrap: anywhere;
+}
+
+.review-relationship-note {
+  display: block;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-relationship.is-excluded > label span {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+/* ── Pipelines and deploys ────────────────────────────────────────────── */
+
+.review-pipeline {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-body-sm);
+}
+
+.review-pipeline + .review-pipeline {
+  margin-top: var(--space-2);
+}
+
+.review-pipeline-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-muted);
+}
+
+.review-pipeline-head strong {
+  font-weight: var(--fw-medium);
+}
+
+.review-pipeline-head > .review-link {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.review-pipeline-head > .review-muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-pipeline-words {
+  min-width: 0;
+}
+
+/* An Execution Surface's head: its declared name, which can be a long
+ * template, over what kind it is and where it is declared, both wrapping. */
+.review-surface-what {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.review-surface-what strong,
+.review-surface-detail {
+  overflow-wrap: anywhere;
+}
+
+/* A native checkbox scales with the font size around it, so ticks in a
+   caption row and a body row would otherwise differ. */
+.review input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--bg-brand);
+}
+
+.review-tick-spacer {
+  width: 16px;
+}
+
+.review-pipeline-edge {
+  display: grid;
+  grid-template-columns: 16px minmax(6rem, 9rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* A credential row has no job chip: its words take the width the chip and the
+   words share in a deploy row. */
+.review-pipeline-edge--credential {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+
+.review-pipeline > .review-pipeline-edge:first-child {
+  border-top: none;
+}
+
+.review-pipeline-what {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.review-pipeline-what code,
+.review-parked-trigger code,
+.review-parked-instance code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+}
+
+.review-pipeline.is-excluded .review-pipeline-head strong,
+.review-pipeline-edge.is-excluded .review-pipeline-what {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+/* Under a Pipeline's header: other repositories' rows that follow it. */
+.review-pipeline-inbound {
+  padding: 0 var(--space-3) var(--space-2) calc(var(--space-3) + 16px + var(--space-3));
+}
+
+.review-pipeline-inbound > p {
+  margin: 0;
+}
+
+/* Behind the inbound line's link: a repository, then its jobs. */
+.review-pipeline-inbound-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.review-pipeline-inbound-jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A parked row added together with another repository's target: its text, then why it is not in the add yet. */
+.review-pipeline-offered {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.review-pipeline-edge.is-waiting .review-pipeline-what {
+  color: var(--fg-muted);
+}
+
+/* A Service instance row's Runs cell: where it runs, then what it runs as,
+   each under a short label in a gutter of its own. */
+.review-runs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.review-runs-group {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.review-runs-label {
+  padding-top: 1px;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+/* What a workload runs as: its kind beside its tick and evidence, and the
+   identifier and account on lines of their own beneath, across the cell. */
+/* What a workload runs as: its kind and short name, with the full identifier
+   and account in the explainer beside them. */
+.review-runs-as-kind {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The toggle sits toward the cell's right edge, so the panel opens leftward
+   from it and stays over the card. */
+.review-runs-as-kind .review-explainer-body {
+  right: 0;
+  left: auto;
+}
+
+.review-runs-as-account {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.review-runs-as-evidence {
+  display: block;
+  margin-top: var(--space-2);
+}
+
+/* An identifier, such as a role ARN, is one token: it breaks only where the
+   cell cannot hold it whole. */
+.review-identifier {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  overflow-wrap: break-word;
+}
+
+/* A Service instance row's Runs on cell: each placement a tick, the surface
+   with the line saying what it replaces beneath it, and its evidence; or a
+   short status with its full sentence one step away. Its tick is its own, so
+   its strike is too. */
+.review-runs-on {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.review-runs-on-line {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.review-runs-on-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.review-runs-on-line.is-excluded .review-runs-on-surface {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.review-runs-on-replacing {
+  font-size: var(--fs-caption);
+}
+
+.review-runs-on-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A practitioner's own answer, above what discovery proposed. */
+.review-runs-on-chosen {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--fw-semibold);
+}
+
+.review-runs-on-chosen .review-muted,
+.review-runs-on-chosen .review-link {
+  font-weight: var(--fw-regular);
+}
+
+.review-runs-on-picker {
+  width: 100%;
+  max-width: 100%;
+}
+
+.review-job-chip {
+  justify-self: start;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+}
+
+/* Waiting, not wrong: a dashed neutral row rather than a warning. */
+.review-parked-trigger,
+.review-parked-instance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.review-parked-trigger p,
+.review-parked-instance p {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+.review-parked-trigger strong,
+.review-parked-instance strong {
+  color: var(--fg);
+}
+
+/* ── Environment card ─────────────────────────────────────────────────── */
+
+.review-provider-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.review-placement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Field-sized where it stands in a row of fields. */
+.review-placement--boxed {
+  min-height: 38px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+/* The Choose control sits outside `.field`, so it takes the field look here.
+ * The open list is drawn by the browser, so the theme's `color-scheme` (set
+ * with the tokens) is what keeps it from being a white default. */
+.review-placement select {
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+
+.review-placement select:hover {
+  border-color: var(--fg-subtle);
+}
+
+.review-placement select option {
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.review-placement-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* How it was matched, and Change after it, on a line of their own. */
+.review-placement-how {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-caption);
+}
+
+/* In a table cell the name takes its own line and how it was matched sits
+   beneath it, left-aligned, rather than Change floating to the cell's far
+   edge; a boxed field keeps the three on one line, Change at its end. */
+.review-placement:not(.review-placement--boxed) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.review-placement:not(.review-placement--boxed) .review-placement-how {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.review-placement--boxed .review-placement-how {
+  flex: 1;
+}
+
+.review-placement--boxed .review-placement-change {
+  margin-left: auto;
+}
+
+/* Not clipped, so an explainer in a cell opens over the card: the head rounds
+   its own top corners, the one place a background meets the border's. */
+.review-table {
+  container: review-table / inline-size;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-body-sm);
+}
+
+.review-table-row {
+  display: grid;
+  grid-template-columns: 16px minmax(10rem, 12rem) minmax(8rem, 1fr) minmax(6rem, 8rem) minmax(16rem, 2.4fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* A row's cells start on one line, so a tall Runs cell does not float the
+   rest to its middle; the head's labels sit on their own line. */
+.review-table-head {
+  align-items: center;
+  border-top: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface-muted);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The name an Instance is deployed as, with its own evidence beside it. */
+.review-deployed-as {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* An evidence link reads as one token, never broken across two lines. */
+.review-table-row .review-link {
+  white-space: nowrap;
+}
+
+.review-deployed-as .review-inline-name {
+  flex: 1;
+  min-width: 6ch;
+}
+
+/* An Instance committed earlier: its name, and that it is already added. */
+.review-table-row--added .review-deployed-as {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.review-added-name {
+  font-size: var(--fs-caption);
+}
+
+/* An Instance's strike stops at its own cells: its placement decides itself. */
+.review-table-row.is-excluded .review-inline-name {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.review-table-note {
+  margin-top: var(--space-2);
+}
+
+.review-source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--fg-muted);
+}
+
+/* A repository in a Deployed from cell: its tick, then its name with its
+   evidence under it, since the column has no room for both side by side. The
+   name breaks between words, never letter by letter. */
+.review-deployed-from-line {
+  grid-template-columns: 16px minmax(0, 1fr);
+}
+
+.review-deployed-from-line .review-runs-on-what {
+  align-items: flex-start;
+}
+
+.review-deployed-from-name {
+  overflow-wrap: break-word;
+}
+
+/* Edited in place from the row, so drawn as text until focused. */
+.review-inline-name {
+  width: 100%;
+  padding: 2px var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+}
+
+.review-inline-name:hover {
+  border-color: var(--border);
+}
+
+.review-inline-name:focus {
+  border-color: var(--border-brand);
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.review-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Forward bar ──────────────────────────────────────────────────────── */
+
+/* In view while the card scrolls, because it acts on the card just filled in. */
+.review-forward {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.review-forward-edit,
+.review-forward-act {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.review-forward-edit {
+  flex: 0 0 auto;
+}
+
+.review-forward-act {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.review-forward-act > .button {
+  flex: 0 0 auto;
+}
+
+.review-forward-edit .review-link {
+  color: var(--fg-muted);
+}
+
+.review-forward-reason {
+  margin: 0;
+  color: var(--fg-warning);
+  font-size: var(--fs-body-sm);
+}
+
+/* Confirm pressed while placements still wait for a name: a row of its own
+ * above the bar's controls, saying which, with a way back to name them. */
+.review-forward:has(.review-forward-warning) {
+  flex-wrap: wrap;
+}
+
+.review-forward-warning {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border-warning);
+  border-radius: var(--radius-md);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+  font-size: var(--fs-body-sm);
+}
+
+.review-forward-warning p {
+  flex: 1 1 24rem;
+  margin: 0;
+}
+
+.review-forward-warning-act {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* ── After an add ─────────────────────────────────────────────────────── */
+
+.review-success {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--status-success);
+  border-radius: var(--radius-lg);
+  background: var(--bg-success);
+}
+
+.review-success h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-body);
+}
+
+.review-success p {
+  margin: 0 0 var(--space-1);
+}
+
+.review-success--compact {
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+}
+
+.review-success--compact p {
+  margin: 0;
+}
+
+.review-success-icon {
+  display: inline-grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--status-success);
+  color: var(--fg-on-brand);
+  font-weight: var(--fw-bold);
+}
+
+.review-success--compact .review-success-icon {
+  flex-basis: 22px;
+  width: 22px;
+  height: 22px;
+  font-size: var(--fs-caption);
+}
+
+/* ── The add dialog ───────────────────────────────────────────────────── */
+
+.review-tree-note {
+  margin-left: var(--space-2);
+  color: var(--fg-muted);
+}
+
+.review-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-body-sm);
+}
+
+.review-tree-group {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.review-tree-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px 0;
+}
+
+.review-tree-line.is-child {
+  padding-left: var(--space-6);
+}
+
+.review-tree-name {
+  font-weight: var(--fw-semibold);
+}
+
+
+.review-blockers {
+  margin: 0;
+  color: var(--fg-warning);
+}
+
+.review-summary-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg-inverse) 45%, transparent);
+}
+
+.review-summary {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100% - var(--space-6)));
+  max-height: calc(100% - var(--space-6));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.review-summary-head {
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.review-summary-head h3 {
+  margin: 0 0 var(--space-1);
+}
+
+.review-summary-head p {
+  margin: 0;
+}
+
+.review-summary > .review-tree {
+  overflow: auto;
+  padding: var(--space-1) var(--space-5) var(--space-3);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.review-summary > .review-blockers,
+.review-summary > .form-message {
+  margin: var(--space-3) var(--space-5) 0;
+}
+
+.review-summary > .review-summary-note {
+  margin: var(--space-3) var(--space-5) 0;
+}
+
+.review-callout {
+  margin: var(--space-3) var(--space-5) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-warning);
+  border-radius: var(--radius-md);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+  font-size: var(--fs-caption);
+}
+
+.review-summary-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+
+/* ── Name dialog ──────────────────────────────────────────────────────── */
+
+/* Where an Instance runs, asked for one Environment, on a surface that needs a
+ * name. The commit summary's shell, with OK at one end and Ignore placement at
+ * the other, and two pills between the head and the body: provide the value,
+ * or select a surface already added. */
+/* Wide enough that a template and the name it builds read on one line. */
+.review-name-dialog {
+  width: min(52rem, calc(100% - var(--space-6)));
+}
+
+.review-name-environment {
+  display: inline-flex;
+  margin-bottom: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--bg-info);
+  color: var(--fg-brand);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.review-name-body {
+  overflow: auto;
+  padding: 0 var(--space-5);
+}
+
+.review-name-declared {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.review-name-declared code,
+.review-name-runs-on code {
+  word-break: break-all;
+}
+
+.review-name-values {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+}
+
+.review-name-values th,
+.review-name-values td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.review-name-values th {
+  border-top: 0;
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+.review-name-values td:first-child {
+  width: 40%;
+  font-size: var(--fs-body-sm);
+  word-break: break-all;
+}
+
+.review-name-values input {
+  width: 100%;
+  padding: 6px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-body-sm);
+}
+
+.review-name-inferred,
+.review-name-hint {
+  display: block;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-caption);
+}
+
+.review-name-runs-on {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.review-name-runs-on code {
+  font-weight: var(--fw-semibold);
+}
+
+.review-name-missing {
+  color: var(--fg-warning);
+}
+
+.review-name-dialog > .review-summary-foot {
+  justify-content: space-between;
+}
+
+/* The two answers, as one segmented control: a radio group, the active one raised. */
+.review-name-pills {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0 0 var(--space-4);
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+
+.review-name-pills button {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.review-name-pills button[aria-checked="true"] {
+  background: var(--bg-card);
+  color: var(--fg);
+  box-shadow: var(--shadow-xs);
+}
+
+.review-name-pills button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.review-name-found {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.review-name-filter {
+  width: 100%;
+  margin: 0 0 var(--space-2);
+  padding: 6px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+}
+
+/* The list scrolls, not the dialog, so OK and Ignore placement stay in view. */
+.review-name-choices {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.review-name-kind + .review-name-kind,
+.review-name-nowhere,
+.review-name-none {
+  border-top: 1px solid var(--border);
+}
+
+.review-name-kind-head {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+button.review-name-kind-head {
+  cursor: pointer;
+}
+
+.review-name-count {
+  margin-left: var(--space-1);
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  color: var(--fg);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+
+.review-name-choice {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.review-name-nowhere .review-name-choice {
+  border-top: 0;
+}
+
+.review-name-choice:hover {
+  background: var(--surface-hover);
+}
+
+.review-name-choice.is-picked {
+  background: var(--surface-selected);
+}
+
+.review-name-choice-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-name-choice-detail {
+  margin-left: auto;
+  font-size: var(--fs-caption);
+  text-align: right;
+}
+
+.review-name-more {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-caption);
+}
+
+.review-name-none {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-caption);
+}
+
+/* A found name is one long unbroken template: it wraps inside its column
+ * rather than running under the Evidence button beside it. Two classes, so it
+ * wins over the table's `nowrap` for links in a row. */
+.review-link.review-needs-name {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.review-needs-name code,
+.review-runs-on-what code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.review-name-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-body-sm);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* ── Evidence drawer ──────────────────────────────────────────────────── */
+
+/* Docked to the right edge rather than in the card's flow, where it opened
+ * below every row and off screen from the button that opened it. */
+.review-evidence {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100%);
+  overflow: auto;
+  padding: var(--space-4);
+  border-left: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+  font-size: var(--fs-body-sm);
+}
+
+.review-evidence header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.review-evidence header h4 {
+  margin: 0;
+  font-size: var(--fs-body);
+}
+
+.review-evidence-group h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-evidence-group ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.review-evidence-payload {
+  margin-top: var(--space-3);
+  overflow-x: auto;
+  color: var(--fg-muted);
+}
+
+/* ── The Application picker ───────────────────────────────────────────── */
+
+/* `@thisbeyond/solid-select` ships its own stylesheet. What is here is only
+ * the part that has to match this design system. */
+.entity-select {
+  width: 100%;
+  min-width: 220px;
+}
+
+.entity-select .solid-select-container {
+  border-radius: var(--radius-md);
+  background-color: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.entity-select .solid-select-control {
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.entity-select .solid-select-control:focus-within {
+  border-color: var(--border-brand);
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.entity-select .solid-select-container[data-disabled="true"] {
+  opacity: 0.6;
+}
+
+.entity-select .solid-select-list {
+  z-index: 20;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: var(--shadow-md);
+}
+
+.entity-select .solid-select-placeholder,
+.entity-select .solid-select-list-placeholder {
+  color: var(--fg-muted);
+}
+
+.entity-select .solid-select-single-value {
+  color: var(--fg);
+}
+
+/* The control is the box; the input inside it is not. `.field input` would
+ * otherwise draw a second box inside the first. */
+.entity-select .solid-select-input {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  box-shadow: none;
+}
+
+.entity-select .solid-select-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.entity-select .solid-select-option:hover,
+.entity-select .solid-select-option[data-focused="true"] {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.entity-select-problem {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--status-error);
+  font-size: var(--fs-caption);
+}
+
+/* ── Narrow windows ───────────────────────────────────────────────────── */
+
+/* Where an Instance runs, and what it runs as, drop beneath what it runs
+   wherever the table is too narrow for its five columns (about 46rem with
+   gaps and padding), which depends on the card's width rather than the
+   window's: the sidebar and the review rail take their share first. */
+@container review-table (max-width: 46rem) {
+  .review-table-row {
+    grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .review-table-row > :nth-child(4) {
+    grid-column: 2;
+  }
+
+  .review-table-row > :nth-child(5) {
+    grid-column: 2 / -1;
+  }
+
+  /* Stacked, the toggle sits toward the left, so the panel opens rightward. */
+  .review-runs-as-kind .review-explainer-body {
+    right: auto;
+    left: 0;
+  }
+}
+
+@media (max-width: 1099px) {
+  .review-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-rail {
+    display: none;
+  }
+
+  .review-unit-summary {
+    display: block;
+  }
+}
+
+/* Kept for the Deploys section in repository-review.tsx, which is commented out
+   on practitioner feedback and kept so it can come back. */
+/* Why an Application is on this card, grouped by the one Environment every
+   row inside shares: read as information, not a footnote. */
+.review-deploys-group {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--status-info);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  font-size: var(--fs-body);
+}
+
+.review-deploys-group + .review-deploys-group {
+  margin-top: var(--space-2);
+}
+
+.review-deploys-into {
+  margin: 0 0 var(--space-2) 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+/* One row per Application or parked fact inside a group: no border of its
+   own, since the group around it already draws one. */
+.review-deploys-item {
+  margin: 0;
+  padding: var(--space-2) 0;
+}
+
+.review-deploys-item + .review-deploys-item {
+  border-top: 1px solid var(--border);
+}
+
+.review-deploys-item .command-block {
+  margin-top: var(--space-2);
+}
+
+/* A cluster row's sentence can quote a long source line; it wraps in place
+   rather than widening the row past its evidence link. */
+.review-wrap {
+  overflow-wrap: anywhere;
+}
+
+/* A deploy job's name is the tag here, and is longer than a Pipeline job
+   chip's column allows: the column grows to fit it. */
+/*
+ * A cluster's rows are indented under it, so they read as its own rather than
+ * as peers. Only the content moves in: the rows keep the full-width dividers
+ * every Pipeline block has.
+ */
+.review-cluster-edge {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  padding-left: calc(var(--space-3) + 1.75rem);
+}
+
+.review-cluster-edge .review-job-chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One kind of declared resource, collapsed to its title and how many of it are ticked. */
+.review-declared-group > summary {
+  cursor: pointer;
+  padding: var(--space-2) 0;
+  font-weight: 600;
+}
+
+.review-declared-group[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.review-declared-group-controls {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.review-declared-group-controls .review-link:disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+/* Not added unless ticked: muted, never struck through, which reads as deleted. */
+.review-pipeline.is-not-added {
+  opacity: 0.7;
+}
+
+.review-stage-heading {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-body-sm);
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.review-same-as,
+.review-also-known-as,
+.review-add-job-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.review-add-job .review-add-job-form {
+  margin: 0;
+}
+
+.review-same-as > label {
+  flex: 1 1 100%;
+}
+
+/* On its candidate's row: a line of its own under the name it asks about. */
+.review-fact-row > .review-same-as,
+.review-environment-row > .review-same-as {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+/* In a Service instance's row, under its cells, from the name across. */
+.review-table-row > .review-same-as,
+.review-table-row > .review-fact-hint {
+  grid-column: 2 / -1;
+  margin: 0;
+}
+
+.review-same-as .review-choice {
+  flex: 1 1 12rem;
+  min-width: min(100%, 14rem);
+}
+
+/* The same box as the other fields on this page. A native select's open list
+   cannot take this padding, so the job's kind and target are menus. */
+.review-add-job-form input,
+.review-choice-trigger {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+}
+
+.review-add-job-form input::placeholder {
+  color: var(--fg-muted);
+}
+
+.review-add-job-form input:hover,
+.review-choice-trigger:hover {
+  border-color: var(--fg-subtle);
+}
+
+.review-add-job-form input:focus-visible,
+.review-choice-trigger:focus-visible {
+  outline: none;
+  border-color: var(--border-brand);
+  box-shadow: var(--shadow-focus);
+}
+
+.review-choice-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 22rem;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-choice-trigger > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-choice-trigger.is-empty {
+  color: var(--fg-muted);
+}
+
+.review-choice-trigger .chevron {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+/* Top layer, so the Pipeline's overflow does not clip it. `inset: unset`
+   undoes the browser's centered popover placement before the script positions it. */
+.review-choice-menu {
+  position: fixed;
+  inset: unset;
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 16px));
+  max-height: min(16rem, calc(100vh - 16px));
+  margin: 0;
+  padding: var(--space-1);
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--fg);
+  box-shadow: var(--shadow-md);
+}
+
+.review-choice-menu button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-choice-menu button:hover,
+.review-choice-menu button:focus-visible,
+.review-choice-menu button[aria-selected="true"] {
+  outline: none;
+  background: var(--surface-hover);
+}
+
+/* One rule before hand-added jobs; each added row is a pipeline edge without a
+   checkbox column. */
+.review-add-job {
+  border-top: 1px solid var(--border);
+}
+
+.review-add-job > .review-pipeline-edge--added:first-child {
+  border-top: none;
+}
+
+.review-add-job-actions {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* The section rule above is enough when there are no hand-added rows yet. */
+.review-add-job:not(:has(.review-pipeline-edge--added)) .review-add-job-actions {
+  border-top: none;
+}
+
+/* A job the practitioner added has no icon column: its chip takes the first
+   column a deploy row gives its icon, so the row is four columns, not five. */
+.review-pipeline-edge--added {
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) auto auto;
+}
+
+.review-alias.is-excluded code {
+  text-decoration: line-through;
+}
+
+.review-job-no-longer-read {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.review-job-no-longer-read-what {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.review-job-no-longer-read-what code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+}
+
+.review-job-no-longer-read.is-excluded .review-job-no-longer-read-what {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.review-job-no-longer-read-choice {
+  display: flex;
+  gap: var(--space-3);
+}

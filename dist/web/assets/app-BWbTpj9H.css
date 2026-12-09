@@ -1,0 +1,1729 @@
+/* Roles only. If a raw palette value appears here, some surface is
+ * dark-broken. */
+
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── BADGE ───────────────────────────────────────────────────────────────── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.badge--success {
+  border-color: var(--status-success);
+  background: var(--bg-success);
+  color: var(--status-success);
+}
+
+.badge--warning {
+  border-color: var(--status-warning);
+  background: var(--bg-warning);
+  color: var(--fg);
+}
+
+.badge--error {
+  border-color: var(--status-error);
+  background: var(--bg-critical);
+  color: var(--status-error);
+}
+
+.badge--info {
+  border-color: var(--status-info);
+  background: var(--bg-info);
+  color: var(--fg-brand);
+}
+
+/* ── STATUS ──────────────────────────────────────────────────────────────── */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral);
+  flex-shrink: 0;
+}
+
+.status-dot--success {
+  background: var(--status-success);
+}
+.status-dot--warning {
+  background: var(--status-warning);
+}
+.status-dot--error {
+  background: var(--status-error);
+}
+.status-dot--info {
+  background: var(--status-info);
+}
+
+/* ── BUTTON ──────────────────────────────────────────────────────────────── */
+
+.button {
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+
+.button--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  min-height: 32px;
+  padding: var(--space-1);
+  line-height: 0;
+}
+
+.button--icon .icon {
+  flex-shrink: 0;
+}
+
+.button--primary {
+  background: var(--bg-brand);
+  color: var(--fg-on-brand);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--bg-brand-strong);
+}
+
+.button--subtle {
+  background: var(--bg-subtle);
+  color: var(--fg);
+}
+
+.button--subtle:hover:not(:disabled) {
+  background: var(--bg-muted);
+}
+
+/* Not an action with a consequence, but not a neutral one either: the row it
+ * sits in has a problem, and this is what says so and opens the explanation.
+ * Matches `.badge--warning`, which it replaced beside a second control. */
+.button--warning {
+  background: var(--bg-warning);
+  color: var(--fg);
+  border-color: var(--status-warning);
+}
+
+.button--warning:hover:not(:disabled) {
+  background: var(--bg-muted);
+}
+
+.button--danger {
+  background: transparent;
+  color: var(--status-error);
+  border-color: var(--status-error);
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--bg-critical);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── FORM ────────────────────────────────────────────────────────────────── */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Two up where there is room, one where there is not. The name fields are the
+ * only pair that reads as a pair, and this is what keeps them side by side
+ * without either of them owning a width. */
+.form-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+/* The form's own decisions, on one line. A secondary action drawn outside the
+ * form lands on a line of its own with the card's edge between the two, which
+ * reads as two unrelated things rather than as one choice with two answers. */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--status-error);
+  border-radius: var(--radius-md);
+  background: var(--bg-critical);
+  color: var(--status-error);
+}
+
+.alert-icon, .alert-dismiss { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.alert .icon { display: block; }
+.alert-message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.alert-dismiss { padding: var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; }
+.alert-dismiss:hover { background: var(--bg-page); }
+.alert-dismiss:focus-visible { outline: 2px solid var(--status-error); outline-offset: 2px; }
+
+.form-message {
+  padding: var(--space-3);
+  border: 1px solid var(--status-error);
+  border-radius: var(--radius-md);
+  background: var(--bg-critical);
+  color: var(--status-error);
+  font-size: var(--fs-body-sm);
+}
+
+.form-message--success {
+  border-color: var(--status-success);
+  background: var(--bg-success);
+  color: var(--fg);
+}
+
+/* ── EMPTY STATE ─────────────────────────────────────────────────────────── */
+
+.empty-state {
+  padding: var(--space-7) var(--space-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--fg-muted);
+}
+
+.empty-state h3 {
+  margin-bottom: var(--space-2);
+  color: var(--fg);
+}
+
+/* ── DATA LIST ───────────────────────────────────────────────────────────── */
+
+.data-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.data-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 30%) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.data-row dt {
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.data-row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── FIELD ───────────────────────────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field-label {
+  color: var(--fg);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+}
+
+.field input,
+.field select,
+.field textarea {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  transition: border-color var(--dur-fast) var(--ease-standard);
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--fg-subtle);
+}
+
+.field.is-invalid input,
+.field.is-invalid select,
+.field.is-invalid textarea {
+  border-color: var(--status-error);
+}
+
+.field-hint {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.field-error {
+  color: var(--status-error);
+  font-size: var(--fs-caption);
+}
+
+.command-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.command-label {
+  font-size: var(--fs-caption);
+  color: var(--fg-subtle);
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.command-pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--fg-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.command-copy {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--fg-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+
+.command-copy:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-info);
+  font-size: var(--fs-body-sm);
+}
+.progress-spinner {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 2px solid var(--border-brand);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: progress-spin 0.8s linear infinite;
+}
+@keyframes progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Roles only, no palette values, no dark selector. */
+
+.restarted-modal {
+  box-sizing: border-box;
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  color: var(--fg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+/* Heavier than the other modals' 65%, because the page behind is not paused
+ * but finished: it should read as gone, not as waiting underneath. */
+.restarted-modal::backdrop {
+  background: color-mix(in srgb, var(--bg-page) 90%, transparent);
+}
+
+.restarted-modal h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-h2);
+}
+
+.restarted-modal p {
+  margin: 0 0 var(--space-5);
+  color: var(--fg-muted);
+}
+
+.restarted-modal .button {
+  align-self: auto;
+}
+/* Sits in the sidebar, which is dark in both themes, so it styles against the
+ * sidebar roles rather than the page ones. */
+
+.color-mode {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-sidebar-muted);
+}
+
+.color-mode-option {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg-on-sidebar-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.color-mode-option:hover {
+  color: var(--fg-on-sidebar-strong);
+}
+
+/* Sidebar roles, which do not flip, because the sidebar does not flip. Using
+ * `--bg-inverse` and `--fg-inverse` here reads correctly but inverts the chip
+ * between themes, and their non-paired combinations are invisible rather than
+ * merely low contrast. */
+.color-mode-option.is-current {
+  background: var(--bg-sidebar);
+  color: var(--fg-on-sidebar-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+/* As specific as the selection rule and after it, so the focus ring from
+ * `base.css` is not replaced by the selection shadow on the pressed option. */
+.color-mode-option:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+/* Roles only, no palette values, no dark selector. */
+
+/* ── BANNER ──────────────────────────────────────────────────────────────── */
+
+/* `--bg-brand`/`--fg-on-brand` rather than the `info` roles: those are the
+ * subtle-badge pairing, a translucent wash meant to sit quietly on a dark
+ * background, and next to the page's own heading it read as barely there.
+ * `--bg-brand` is the one role committed to being a solid, saturated fill in
+ * both themes - the same pairing `.button` already uses - so contrast against
+ * page content is guaranteed without a dark-mode rule of this file's own. */
+.update-banner {
+  padding: var(--space-3) var(--space-6);
+  background: var(--bg-brand);
+  color: var(--fg-on-brand);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  text-align: center;
+}
+
+.update-banner code {
+  font-family: inherit;
+  font-weight: var(--fw-bold);
+}
+
+/* ── NAV NOTICE ──────────────────────────────────────────────────────────── */
+
+/* Quiet by design: this is a setting somebody chose, not a problem, so it
+ * reads as part of the sidebar rather than reaching for a status color the
+ * way the banner above does for something worth noticing. */
+.update-check-notice {
+  color: var(--fg-on-sidebar);
+  font-size: var(--fs-caption);
+}
+
+.update-check-notice summary {
+  cursor: pointer;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.update-check-notice summary:hover {
+  background: var(--bg-sidebar-muted);
+}
+
+.update-check-notice p {
+  margin: var(--space-2) var(--space-3) 0;
+  color: var(--fg-on-sidebar);
+}
+/* The shell's own styling. Roles only, no palette values, no dark selector. */
+
+.shell {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+/* ── NAVIGATION ──────────────────────────────────────────────────────────── */
+
+.shell-nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--bg-sidebar);
+  color: var(--fg-on-sidebar);
+  overflow-y: auto;
+}
+
+.shell-brand {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.shell-brand:hover {
+  background: var(--bg-sidebar-muted);
+  text-decoration: none;
+}
+
+.shell-brand-mark {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shell-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shell-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--fg-on-sidebar);
+  font-size: var(--fs-body);
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.shell-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shell-nav-children {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shell-nav-child {
+  font-size: var(--fs-body-sm);
+}
+
+.shell-nav-link:hover {
+  background: var(--bg-sidebar-muted);
+  color: var(--fg-on-sidebar-strong);
+  text-decoration: none;
+}
+
+.shell-nav-link.is-current {
+  background: var(--bg-sidebar-muted);
+  color: var(--fg-on-sidebar-strong);
+  font-weight: var(--fw-medium);
+}
+
+/* Pushed to the bottom, so the navigation reads as destinations and the
+ * controls under it read as settings. */
+.shell-nav-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bg-sidebar-muted);
+}
+
+.shell-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shell-nav-label .icon {
+  flex-shrink: 0;
+}
+
+/* ── CONTENT ─────────────────────────────────────────────────────────────── */
+
+.shell-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg-page);
+}
+
+.shell-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.shell-header-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.shell-subtitle {
+  color: var(--fg-muted);
+  font-size: var(--fs-body);
+}
+
+.shell-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.shell-body {
+  padding: var(--space-6);
+  min-width: 0;
+}
+
+.shell-notice:has(.alert) { padding: var(--space-6) var(--space-6) 0; }
+
+/* A mark rather than a count or a failure glyph. Round, empty of a digit,
+ * and painted with the waiting role so it stays visible on the dark rail
+ * in both colour modes. */
+.shell-nav-badge {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-badge-waiting);
+  flex-shrink: 0;
+}
+
+.shell-header-controls { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.feedback-textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+.chevron {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.chevron.is-collapsed { transform: rotate(-90deg) }
+.chevron--prominent { color: var(--fg) }
+/* Roles only, the same discipline `design/components.css` holds to. */
+
+.identities-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.identity-explainer {
+  color: var(--fg-muted);
+  line-height: var(--lh-relaxed);
+}
+
+.identity-approved-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.identity-section-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+.identity-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.identity-column {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.provider-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.provider-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--bg-brand);
+  color: var(--fg-on-brand);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-caption);
+}
+
+.provider-card-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+/*
+ * A column, not a row: `.identity-row-heading` (name and buttons, its own
+ * nested row) stacked above whatever detail/meta/result lines follow. Each
+ * of those is a direct child of this column, which is what keeps a long one
+ * (a full shell command, say) from ever affecting where the button sits -
+ * an earlier version put the button and every line of text in the same flex
+ * item, so a long line made the whole item too wide to share a row with the
+ * button and the button dropped below it, sometimes flush left when
+ * space-between had nothing else to distribute on its own wrapped line.
+ * A column flex item stretches to the row's full width by default, which is
+ * also what makes `overflow-wrap: anywhere` on a long line actually able to
+ * wrap it: nothing here is sized by its content's one-line width anymore.
+ */
+.identity-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.identity-row:last-child {
+  border-bottom: none;
+}
+
+.identity-row-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.identity-row-name {
+  min-width: 0;
+  font-weight: var(--fw-medium);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.identity-row-detail {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.identity-row-meta {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--fg-subtle);
+}
+
+.identity-row-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  /* Pins this to the right edge of whichever line it ends up sharing with
+   * the name, rather than trusting `justify-content` on the heading: a lone
+   * flex item on a wrapped `space-between` line sits at that line's start,
+   * not its end, which is the shape this avoids entirely. */
+  margin-left: auto;
+}
+
+.identity-row-result {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+  /* A login-check failure's remediation hint arrives as a second line
+   * (`\n\n` between the provider's own message and it); render both rather
+   * than collapsing them into one run-on sentence. */
+  white-space: pre-line;
+}
+
+/* The command block and its copy button now live in design/components.css,
+   shared with the topology confirm page. */
+
+.identity-row-confirm {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--status-error);
+  border-radius: var(--radius-md);
+  background: var(--bg-critical);
+}
+
+.identity-row-confirm p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body-sm);
+}
+
+.identity-add-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.identity-add-section p {
+  color: var(--fg-muted);
+  line-height: var(--lh-relaxed);
+}
+
+.identity-add-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.identity-candidate-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg-inverse) 45%, transparent);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(480px, calc(100% - var(--space-6)));
+  max-height: calc(100% - var(--space-6));
+  padding: var(--space-5);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+  color: var(--fg);
+}
+
+.dialog h3 {
+  margin: 0;
+}
+
+.dialog-lead {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--fs-body-sm);
+}
+
+.dialog-list-heading {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.dialog-error {
+  margin: 0;
+  color: var(--status-error);
+  font-size: var(--fs-body-sm);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+}
+
+.detail-badge {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+/* Roles only, the same discipline `design/components.css` holds to. */
+
+.help-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 960px;
+}
+
+.help-intro,
+.help-kind-explainer {
+  color: var(--fg-muted);
+  line-height: var(--lh-relaxed);
+}
+
+.help-source {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-relaxed);
+}
+
+.help-kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.help-kind-title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+.help-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.help-group-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+.help-example-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-example-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.help-example-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.help-example-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+.help-example-prompt {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-relaxed);
+}
+
+.help-back {
+  color: var(--fg-brand);
+  font-size: var(--fs-caption);
+}
+
+.help-example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.help-example-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.help-example-heading {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+.help-skill {
+  color: var(--fg-muted);
+}
+
+.help-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.help-screenshot {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.help-captions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--fg);
+  line-height: var(--lh-relaxed);
+}
+
+/* An example shown without OpsCanvas and with it, one run above the other. */
+.help-figure-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--fg);
+}
+
+.help-run-cost {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-relaxed);
+}
+
+/* Getting started: each thing a practitioner can do, its text beside its screenshot. */
+.help-overview-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.help-overview-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--fg-muted);
+  line-height: var(--lh-relaxed);
+}
+
+.help-overview-text p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .help-overview-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--fg);
+  line-height: var(--lh-relaxed);
+}
+
+/* The Compared pill: the brightest thing in an example's title, so the pairs stand out. */
+.help-compared {
+  border-color: var(--oc-magenta);
+  background: var(--oc-magenta);
+  color: #ffffff;
+  font-weight: var(--fw-semibold);
+}
+/* The OpsCanvas design system, as tokens.
+ *
+ * Two layers, and the distinction is the whole point. The `--oc-*` values are
+ * the brand palette: source colors, changed only when the brand changes. The
+ * roles below them are the styling API, and a page uses those and never the
+ * palette. That is what makes a page correct in both themes without a dark
+ * selector of its own, because switching theme redefines roles in one place
+ * rather than revisiting every page that named a color.
+ *
+ * The scale is complete rather than scoped to the pages that exist. A scale
+ * missing three of its seven sizes is not a smaller scale, it is a scale with
+ * holes that the next page fills by inventing a value.
+ *
+ * Values carried from oscar3 unchanged, so the two products match while both
+ * are running.
+ */
+
+:root {
+  color-scheme: light;
+  /* ── PRIMARY PALETTE ───────────────────────────────────────────────────── */
+  --oc-blue: #005ce0;
+  --oc-blue-65: #5995eb;
+  --oc-blue-25: #bfd6f7;
+
+  --oc-gray: #6e7072;
+  --oc-gray-65: #a1a2a3;
+  --oc-gray-25: #dbdbdc;
+
+  /* ── SECONDARY PALETTE ─────────────────────────────────────────────────── */
+  --oc-magenta: #f0216b;
+  --oc-magenta-65: #f56f9f;
+  --oc-magenta-25: #fbc8da;
+
+  --oc-yellow: #fbe522;
+  --oc-yellow-65: #fcee6f;
+  --oc-yellow-25: #fef9c8;
+
+  --oc-light-gray: #e2e2e2;
+  --oc-light-gray-65: #ececec;
+  --oc-light-gray-25: #f8f8f8;
+
+  --oc-dark-gray: #2f3235;
+  --oc-dark-gray-65: #787a7c;
+  --oc-dark-gray-25: #cbcccd;
+
+  /* ── UI PALETTE ────────────────────────────────────────────────────────── */
+  --oc-green: #22b67c;
+  --oc-purple: #4e3cd2;
+  --oc-red: #fa2727;
+
+  /* ── SURFACES ──────────────────────────────────────────────────────────── */
+  --bg: #ffffff;
+  --bg-subtle: var(--oc-light-gray-25);
+  --bg-muted: var(--oc-light-gray);
+  --bg-inverse: var(--oc-dark-gray);
+  --bg-page: #f6f8fb;
+  --bg-card: var(--bg);
+  --surface-raised: var(--bg-card);
+  --surface-muted: var(--bg-subtle);
+  --surface-hover: color-mix(in srgb, var(--bg-card) 84%, var(--bg-muted));
+  --surface-selected: color-mix(in srgb, var(--bg-card) 74%, var(--oc-blue-25));
+
+  /* The sidebar is dark in both themes. Operator's light mode is a light content
+   * area against dark persistent navigation, which is the arrangement the
+   * design system describes rather than an accident of the first page. */
+  --bg-sidebar: #0f172a;
+  --bg-sidebar-muted: #1e293b;
+
+  /* Foreground on the sidebar, and deliberately not redefined for dark.
+   *
+   * The sidebar does not flip, so anything painted on it must not use a role
+   * that does. `--fg-inverse` is the trap: it reads correctly on a dark sidebar
+   * in light mode and becomes dark-on-dark in dark mode, which is invisible
+   * rather than merely low contrast. */
+  --fg-on-sidebar: var(--oc-dark-gray-25);
+  --fg-on-sidebar-strong: #ffffff;
+  /* A section heading, and an entry a change has not delivered yet: present
+   * but not offered. Its own role rather than an opacity on the one above,
+   * because the sidebar does not flip and a dimmed color has to be chosen
+   * against that one background rather than computed against whichever. */
+  --fg-on-sidebar-muted: var(--oc-dark-gray-65);
+  --bg-on-sidebar-selected: #ffffff;
+  --fg-on-sidebar-selected: #0f172a;
+  /* A mark that work is waiting, on the sidebar. Neutral, so it does not
+   * borrow the colour or the glyph the surface uses for a failure. The
+   * sidebar does not flip, so this role is a sidebar foreground rather than
+   * a page status that would disappear against the dark rail. */
+  --bg-badge-waiting: var(--fg-on-sidebar);
+
+  /* ── FOREGROUND ────────────────────────────────────────────────────────── */
+  --fg: var(--oc-dark-gray);
+  --fg-muted: var(--oc-gray);
+  --fg-subtle: var(--oc-gray-65);
+  --fg-inverse: #ffffff;
+  --fg-on-brand: #ffffff;
+  --fg-brand: var(--oc-blue);
+  --fg-accent: var(--oc-magenta);
+
+  /* What a brand-colored surface is painted with, as opposed to brand-colored
+   * text. `--fg-brand` is the wrong role for it: text and a filled control do
+   * not want the same value in dark mode, where a lighter blue that reads well
+   * as text is too light to carry white on top of it. */
+  --bg-brand: var(--oc-blue);
+  --bg-brand-strong: #0049b3;
+
+  /* ── BORDERS ───────────────────────────────────────────────────────────── */
+  --border: var(--oc-light-gray);
+  --border-strong: var(--oc-gray-25);
+  --border-brand: var(--oc-blue);
+  --border-subtle: var(--border);
+
+  /* ── STATUS ────────────────────────────────────────────────────────────── */
+  --status-success: var(--oc-green);
+  --status-warning: var(--oc-yellow);
+  --status-error: var(--oc-red);
+  --status-info: var(--oc-blue);
+  --status-neutral: var(--oc-gray);
+  /* A Service instance no Service is linked to. Violet, because no other graph
+   * node is that hue and it is not the warning yellow, which a node does not
+   * deserve for lacking a link a person can add. 5.6:1 on --topology-canvas. */
+  --status-unlinked: #7a3fe0;
+
+  /* ── TOPOLOGY GRAPH ───────────────────────────────────────────────────── */
+  --topology-canvas: #f7f9fc;
+  --topology-caption: #1d2942;
+  --topology-caption-halo: rgba(255, 255, 255, 0.9);
+  --topology-icon-border: #8fa0bd;
+  --topology-hover-ring: #005ce0;
+  --topology-edge: #8fa0bd;
+  --topology-edge-active: #4f6fa7;
+  --topology-edge-dim: #c7d2e4;
+  --topology-node-dim: #c5cedb;
+  /* Paul Tol's bright qualitative scheme, in its published order. */
+  --topology-application: #4477aa;
+  --topology-environment: #ee6677;
+  --topology-service: #228833;
+  --topology-service-instance: #ccbb44;
+  --topology-system: #66ccee;
+  /* Paul Tol's vibrant orange: the bright scheme has no eighth color. */
+  --topology-identity: #ee7733;
+  --topology-repo: #aa3377;
+  --topology-pipeline: #5c6b7a;
+  --topology-resource: #bbbbbb;
+  --topology-surface: #009988;
+  --topology-declared: #332288;
+  --topology-application-glyph: #ffffff;
+  --topology-environment-glyph: #101820;
+  --topology-service-glyph: #ffffff;
+  --topology-service-instance-glyph: #101820;
+  --topology-system-glyph: #101820;
+  --topology-identity-glyph: #101820;
+  --topology-repo-glyph: #ffffff;
+  --topology-pipeline-glyph: #ffffff;
+  --topology-resource-glyph: #101820;
+  --topology-surface-glyph: #101820;
+  --topology-declared-glyph: #ffffff;
+
+  --bg-success: #f0fdf4;
+  --bg-warning: #fffbeb;
+  /* Warning as text and as an edge. `--status-warning` is the yellow itself,
+   * which is a fill: as text on a light surface it does not read. */
+  --fg-warning: #7a5410;
+  --border-warning: #f2c94c;
+  --bg-critical: #fef2f2;
+  --bg-info: #eff6ff;
+
+  /* ── TYPE FAMILIES ─────────────────────────────────────────────────────── */
+  /* The fallbacks after Poppins cover the moment before the face loads, not a
+   * missing file: the files ship in the bundle. See `fonts.css`. */
+  --font-display: "Poppins", "Helvetica Neue", Arial, sans-serif;
+  --font-body:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Monaco", "Cascadia Mono", "Roboto Mono", monospace;
+
+  /* ── TYPE WEIGHTS ──────────────────────────────────────────────────────── */
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ── TYPE SCALE ────────────────────────────────────────────────────────── */
+  --fs-h1: 28px;
+  --fs-h2: 22px;
+  --fs-h3: 16px;
+  --fs-subhead: 11px;
+  --fs-body: 14px;
+  --fs-body-sm: 13px;
+  --fs-caption: 12px;
+
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.6;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-loose: 0.07em;
+
+  /* ── SPACING, on a 4px base ────────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* ── RADII ─────────────────────────────────────────────────────────────── */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ── ELEVATION ─────────────────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgba(47, 50, 53, 0.06);
+  --shadow-sm: 0 2px 4px rgba(47, 50, 53, 0.06), 0 1px 2px rgba(47, 50, 53, 0.04);
+  --shadow-md: 0 4px 12px rgba(47, 50, 53, 0.08), 0 2px 4px rgba(47, 50, 53, 0.04);
+  --shadow-focus: 0 0 0 3px rgba(0, 92, 224, 0.25);
+
+  /* ── MOTION ────────────────────────────────────────────────────────────── */
+  --ease-standard: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-normal: 200ms;
+
+  /* ── LAYOUT ────────────────────────────────────────────────────────────── */
+  --sidebar-width: 260px;
+}
+
+/* Every role redefined, in one place.
+ *
+ * Only roles appear here, never a palette value and never a component. That is
+ * the property that lets a page be written once: if a role is missing from this
+ * block, some page is dark-broken and nothing reports it. */
+[data-color-mode="dark"] {
+  color-scheme: dark;
+  --bg: #1a1f28;
+  --bg-subtle: #222831;
+  --bg-muted: #2a3140;
+  --bg-inverse: #e8eaed;
+  --bg-page: #12151c;
+  --bg-card: #1a1f28;
+  --surface-raised: #202733;
+  --surface-muted: #161b24;
+  --surface-hover: #242c39;
+  --surface-selected: #233246;
+
+  --fg: #e8eaed;
+  --fg-muted: #a1a8b3;
+  --fg-subtle: #7a8494;
+  --fg-inverse: #12151c;
+  --fg-on-brand: #ffffff;
+  --fg-brand: var(--oc-blue-65);
+  --fg-accent: var(--oc-magenta-65);
+
+  --bg-brand: #1a66d6;
+  --bg-brand-strong: #2f7ae8;
+
+  /* 6.9:1 on the dark --topology-canvas. */
+  --status-unlinked: #b497ff;
+
+  --border: #2e3644;
+  --border-strong: #3d4656;
+  --border-brand: var(--oc-blue-65);
+  --border-subtle: var(--border);
+
+  --topology-canvas: #101820;
+  --topology-caption: #f3f6fb;
+  --topology-caption-halo: rgba(16, 24, 32, 0.9);
+  --topology-icon-border: #2f3c53;
+  --topology-hover-ring: #8ab4ff;
+  --topology-edge: #4a5a78;
+  --topology-edge-active: #8ab4ff;
+  --topology-edge-dim: #2a3548;
+  --topology-node-dim: #3d4a5c;
+  --topology-application: #4477aa;
+  --topology-environment: #ee6677;
+  --topology-service: #228833;
+  --topology-service-instance: #ccbb44;
+  --topology-system: #66ccee;
+  /* Paul Tol's vibrant orange: the bright scheme has no eighth color. */
+  --topology-identity: #ee7733;
+  --topology-repo: #aa3377;
+  --topology-pipeline: #5c6b7a;
+  --topology-resource: #bbbbbb;
+  --topology-surface: #009988;
+  --topology-declared: #9988ee;
+  --topology-application-glyph: #ffffff;
+  --topology-environment-glyph: #101820;
+  --topology-service-glyph: #ffffff;
+  --topology-service-instance-glyph: #101820;
+  --topology-system-glyph: #101820;
+  --topology-identity-glyph: #101820;
+  --topology-repo-glyph: #ffffff;
+  --topology-pipeline-glyph: #ffffff;
+  --topology-resource-glyph: #101820;
+  --topology-surface-glyph: #101820;
+  --topology-declared-glyph: #101820;
+
+  --bg-success: rgba(34, 182, 124, 0.14);
+  --bg-warning: rgba(251, 229, 34, 0.12);
+  --fg-warning: #f2c94c;
+  --border-warning: #b7791f;
+  --bg-critical: rgba(250, 39, 39, 0.14);
+  --bg-info: rgba(0, 92, 224, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --shadow-focus: 0 0 0 3px rgba(89, 149, 235, 0.35);
+}
+/* Poppins, served by the daemon rather than fetched from a font CDN.
+ *
+ * oscar3 loads this family through an `@import` of Google's font CDN. Ported as
+ * written, a page served on loopback would make an outbound request to a third
+ * party on every render, telling it when a practitioner opened Operator, and would
+ * render in a fallback face with no network at all.
+ *
+ * The files are imported rather than served from a `public/` directory, so the
+ * bundler emits and fingerprints them and no absolute path has to resolve.
+ *
+ * Every weight the type scale names has a file. That is not bookkeeping: a
+ * declared weight with no face is synthesized from the nearest one that has
+ * one, so `--fw-semibold` renders as bold and nothing reports it. oscar3
+ * declares semibold and imports 300, 400, 500 and 700, which is exactly that.
+ *
+ * Latin and latin extended only. Latin extended is not optional here: the
+ * registration form takes names and company names, which is where accented
+ * characters arrive, and a missing subset renders them in another face without
+ * reporting anything. Poppins also ships devanagari, left out because nothing
+ * in this product is written in it; that is a deliberate gap rather than an
+ * oversight, and the fix if it ever matters is to add the files.
+ *
+ * Licensed under the SIL Open Font License, which permits redistribution and
+ * requires the license to travel with the files. It is `OFL.txt`, beside them.
+ */
+
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 300;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-300-latin-Dku2WoCh.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 300;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-300-latin-ext-Cirz0Guu.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-400-latin-cpxAROuN.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-400-latin-ext-by3JarPu.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-500-latin-C8OXljZJ.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-500-latin-ext-CK-6C4Hw.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-600-latin-zEkxB9Mr.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-600-latin-ext-CAhIAdZj.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-700-latin-Qrb0O0WB.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  /* Text stays readable while the face loads rather than invisible. */
+  font-display: swap;
+  src: url("/assets/poppins-700-latin-ext-cby-RkWa.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* What every page inherits before it styles anything of its own.
+ *
+ * Deliberately thin. This is document defaults and scrollbars, not a reset with
+ * opinions: anything here applies to pages nobody has written yet, so it earns
+ * its place by being true of all of them.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-semibold);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--fg-brand);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Focus is never removed, only restyled. A keyboard user losing the ring is the
+ * kind of regression nothing reports, because it is invisible to a mouse. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: var(--fs-body-sm);
+}
+
+/* Scrollbars, styled to the theme rather than left to the browser's default,
+ * which on a dark surface is a light bar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--radius-pill);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-subtle);
+  background-clip: content-box;
+}
+
+/* Respect a stated preference for less movement. Every transition in this
+ * system is decorative, so there is nothing to lose by turning them off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

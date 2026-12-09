@@ -1,0 +1,71 @@
+.topology-kind-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.topology-kind-mark--application {
+  background: var(--topology-application);
+  color: var(--topology-application-glyph);
+}
+
+.topology-kind-mark--environment {
+  background: var(--topology-environment);
+  color: var(--topology-environment-glyph);
+}
+
+.topology-kind-mark--service {
+  background: var(--topology-service);
+  color: var(--topology-service-glyph);
+}
+
+.topology-kind-mark--service_instance {
+  background: var(--topology-service-instance);
+  color: var(--topology-service-instance-glyph);
+}
+
+.topology-kind-mark--identity {
+  background: var(--topology-identity);
+  color: var(--topology-identity-glyph);
+}
+
+.topology-kind-mark--system_ref {
+  background: var(--topology-system);
+  color: var(--topology-system-glyph);
+}
+
+.topology-kind-mark--repo {
+  background: var(--topology-repo);
+  color: var(--topology-repo-glyph);
+}
+
+.topology-kind-mark--deployed_resource {
+  background: var(--topology-resource);
+  color: var(--topology-resource-glyph);
+}
+
+.topology-kind-mark--execution_surface {
+  background: var(--topology-surface);
+  color: var(--topology-surface-glyph);
+}
+.key-refresh-modal { box-sizing: border-box; width: min(34rem, calc(100vw - 2 * var(--space-4))); max-height: calc(100vh - 2 * var(--space-4)); padding: 0; overflow: hidden; color: var(--fg); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm) }
+.key-refresh-modal::backdrop { background: color-mix(in srgb, var(--bg-page) 65%, transparent) }
+.key-refresh-modal > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5); border-bottom: 1px solid var(--border) }
+.key-refresh-modal h3 { margin: 0 }
+.key-refresh-body { max-height: min(60vh, 34rem); overflow: auto; padding: var(--space-4) var(--space-5) }
+.key-refresh-body > p { margin: 0 0 var(--space-4) }
+.key-refresh-body .key-refresh-count { color: var(--fg-muted); font-size: var(--fs-body-sm) }
+.key-refresh-source { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--border) }
+.key-refresh-source > div { min-width: 0 }
+.key-refresh-name { overflow-wrap: anywhere }
+.key-refresh-time { margin-top: var(--space-1); color: var(--fg-muted); font-size: var(--fs-body-sm) }
+.key-refresh-added { color: var(--status-success) }
+.key-refresh-modal > footer { display: flex; justify-content: flex-end; padding: var(--space-4) var(--space-5); border-top: 1px solid var(--border) }

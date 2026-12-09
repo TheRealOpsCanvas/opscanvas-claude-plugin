@@ -1,0 +1,89 @@
+.removed-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.removed-heading {
+  margin: 0 0 var(--space-3);
+}
+
+.removed-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.removed-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.removed-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.removed-item-title {
+  font-weight: 600;
+}
+
+.removed-item-how,
+.removed-item-detail,
+.removed-empty {
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.removed-empty-panel {
+  padding: var(--space-7) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  text-align: center;
+}
+
+.removed-empty-panel h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--fg);
+}
+
+.removed-empty-panel .removed-empty {
+  margin: 0;
+}
+
+.removed-item-said {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+}
+
+.removed-item-said--done {
+  color: var(--status-success);
+}
+
+.removed-item-said--refused {
+  color: var(--status-error);
+}
+
+.removed-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.removed-link {
+  align-self: flex-start;
+  font-size: var(--fs-body-sm);
+}
+
+.removed-waiting {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}

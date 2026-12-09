@@ -3,38 +3,38 @@
   "type": "module",
   "opscanvasBinaries": {
     "darwin-arm64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.1/darwin-arm64/opscanvas",
-      "sha256": "6c2e0155eee884e189ec995fc42fd9b433f58753e1d12f58c8ed5757ef8b5bec",
+      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/darwin-arm64/opscanvas",
+      "sha256": "52a1c9df6582aa17ae88f548d52bb10d7e94c074b3fd7371f86e7531b65ad9a4",
       "size": 109189122
     },
     "darwin-x64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.1/darwin-x64/opscanvas",
-      "sha256": "8ca92e4723e078def7f1b9eb52e8e4c0e73f7653261b5345dd8bd149781776c4",
+      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/darwin-x64/opscanvas",
+      "sha256": "89b57ae4de01e7228c7c158d94eb921bd10e43fc2f7a3cdd6ce4ff66ac08af3c",
       "size": 119157040
     },
     "linux-arm64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.1/linux-arm64/opscanvas",
-      "sha256": "77e5e7dcfe55e89dc56e330c1607b2e869762980a13c503237718d0847d110a6",
+      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/linux-arm64/opscanvas",
+      "sha256": "f73e3a6bd6c266c0eed1705740cf80f580e80271273d0533c3f228c2ab6c69bf",
       "size": 130403320
     },
     "linux-x64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.1/linux-x64/opscanvas",
-      "sha256": "8e69cd69e420b290702e5ef2976abddb58db098e038aa2b4eeee659eb3296054",
+      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/linux-x64/opscanvas",
+      "sha256": "9eca3980198ba3d37c7b360f43ba90f85904de99389a40d1d9a2b94a80155391",
       "size": 131213488
     },
     "win32-x64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.1/win32-x64/opscanvas.exe",
-      "sha256": "d99fb1425b9504142d06bcafeeded5994698d6797799c63c862a9bdd61648e2a",
-      "size": 136672768
+      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/win32-x64/opscanvas.exe",
+      "sha256": "443e8e96c5fb7d2fa1c2f9a60c285171655aa1b58be9b250a4792adebe2ef81d",
+      "size": 136674816
     }
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
   },
-  "version": "0.2.1",
-  "description": "Findings evaluation, planning, and verification engine for the practitioner's own agent harness.",
+  "version": "0.2.2",
+  "description": "Cloud estate for your agents",
   "license": "GPL-3.0-only",
-  "repository": "https://github.com/TheRealOpsCanvas/opscanvas-operator",
+  "repository": "https://github.com/TheRealOpsCanvas/opscanvas-claude-plugin",
   "files": [
     "launcher",
     "lib",
