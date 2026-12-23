@@ -52,8 +52,8 @@ pipeline supply chain from their own assessments rather than repeating their che
 ### Blast radius
 
 - Say what each finding reaches from topology: its Environment, everything that acts as the same
-  Identity (`runsAs` and `serviceInstanceRunsAs` on the Identity's `topology_lookup`), and any
-  Production or shared infrastructure it touches (`coreInfrastructure`, `connectsTo`).
+  Identity (every `runsAs` relation on the Identity's `topology_lookup`), and any Production or
+  shared infrastructure it touches (a Core Infrastructure any relation names, `connectsTo`).
 - Use the same reach to say what a fix could break. A change that removes permissions from a role
   names every Pipeline job and workload that acts as it. Tighten lower Environments first.
 

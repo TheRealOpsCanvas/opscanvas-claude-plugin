@@ -3,35 +3,35 @@
   "type": "module",
   "opscanvasBinaries": {
     "darwin-arm64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/darwin-arm64/opscanvas",
-      "sha256": "52a1c9df6582aa17ae88f548d52bb10d7e94c074b3fd7371f86e7531b65ad9a4",
-      "size": 109189122
+      "url": "https://packages.opscanvas.io/opscanvas/0.3.0/darwin-arm64/opscanvas",
+      "sha256": "f37fcc62775968270a71d1f5f9a960e5f9e176e21532d42fb53f9382debd24e0",
+      "size": 111665922
     },
     "darwin-x64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/darwin-x64/opscanvas",
-      "sha256": "89b57ae4de01e7228c7c158d94eb921bd10e43fc2f7a3cdd6ce4ff66ac08af3c",
-      "size": 119157040
+      "url": "https://packages.opscanvas.io/opscanvas/0.3.0/darwin-x64/opscanvas",
+      "sha256": "893a94e3dd58b3c82ee5009ab38bb00b8c445a571d620013c2551bbe98a21630",
+      "size": 121598256
     },
     "linux-arm64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/linux-arm64/opscanvas",
-      "sha256": "f73e3a6bd6c266c0eed1705740cf80f580e80271273d0533c3f228c2ab6c69bf",
-      "size": 130403320
+      "url": "https://packages.opscanvas.io/opscanvas/0.3.0/linux-arm64/opscanvas",
+      "sha256": "64137e4c72e3c11a46c091481aa839f847ee70bc323823fd36971cb504bf210b",
+      "size": 132893688
     },
     "linux-x64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/linux-x64/opscanvas",
-      "sha256": "9eca3980198ba3d37c7b360f43ba90f85904de99389a40d1d9a2b94a80155391",
-      "size": 131213488
+      "url": "https://packages.opscanvas.io/opscanvas/0.3.0/linux-x64/opscanvas",
+      "sha256": "d876dce7a684826b41ac6724036d17a4a26d7bcf902a1705e0797988ed78925d",
+      "size": 133666992
     },
     "win32-x64": {
-      "url": "https://packages.opscanvas.io/opscanvas/0.2.2/win32-x64/opscanvas.exe",
-      "sha256": "443e8e96c5fb7d2fa1c2f9a60c285171655aa1b58be9b250a4792adebe2ef81d",
-      "size": 136674816
+      "url": "https://packages.opscanvas.io/opscanvas/0.3.0/win32-x64/opscanvas.exe",
+      "sha256": "78aa009da0eeffc5624c79869ea33219e1738ff789a8763778a733fdd639cbf4",
+      "size": 139126272
     }
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
   },
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Cloud estate for your agents",
   "license": "GPL-3.0-only",
   "repository": "https://github.com/TheRealOpsCanvas/opscanvas-claude-plugin",

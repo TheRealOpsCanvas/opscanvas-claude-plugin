@@ -12,7 +12,7 @@ from *Outputs* with the scorecard; what tightening would break goes there, not i
 
 ## Checklist
 
-1. **Own Identity.** Does each Pipeline job and workload act as an Identity that nothing unrelated shares? Evidence: topology, `runsAs` and `serviceInstanceRunsAs` from `topology_lookup` on each Identity.
+1. **Own Identity.** Does each Pipeline job and workload act as an Identity that nothing unrelated shares? Evidence: topology, the `runsAs` relations from Pipelines and Service Instances in `topology_lookup` on each Identity.
 2. **No wildcards.** Does every policy name its actions and resources, with no wildcard on either and no full administrator grant? (CIS AWS 1.15; CIS Kubernetes 5.1.3) Evidence: live, access-policy read.
 3. **No escalation.** Is the Identity unable to grant itself more: no passing any role, creating or attaching policies, acting as or minting tokens for other service accounts project-wide, Kubernetes bind, escalate or impersonate, or cluster-admin? (CIS GCP 1.6; CIS Kubernetes 5.1.1) Evidence: live, access-policy read.
 4. **Pinned trust.** Is who can assume each Identity exact: federated claims matching one repository and one Environment or ref, cross-account trust naming its principals, and an external id for third parties? Evidence: live, access-policy read of trust, against the Pipeline's `triggers` from topology.
@@ -46,8 +46,8 @@ from *Outputs* with the scorecard; what tightening would break goes there, not i
 ### Blast radius
 
 - Say what each finding reaches from topology: its Environment, everything that acts as the same
-  Identity (`runsAs` and `serviceInstanceRunsAs` on the Identity's `topology_lookup`), and any
-  Production or shared infrastructure it touches (`coreInfrastructure`, `connectsTo`).
+  Identity (every `runsAs` relation on the Identity's `topology_lookup`), and any Production or
+  shared infrastructure it touches (a Core Infrastructure any relation names, `connectsTo`).
 - Use the same reach to say what a fix could break. A change that removes permissions from a role
   names every Pipeline job and workload that acts as it. Tighten lower Environments first.
 

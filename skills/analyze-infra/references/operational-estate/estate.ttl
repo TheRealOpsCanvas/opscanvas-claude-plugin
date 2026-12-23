@@ -1,0 +1,1174 @@
+# Copied from https://github.com/TheRealOpsCanvas/operational-estate at commit 8dbc946, ontology/estate.ttl, unchanged below this line.
+# Licensed under the Apache License, Version 2.0: see LICENSE beside this file.
+@prefix estate:  <https://w3id.org/operational-estate#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+# Operational Estate vocabulary. The prose specification, docs/spec/operational-estate.md, is the
+# source of every definition here; tools/check.py keeps the two in step.
+#
+# Every term carries rdfs:label, skos:definition, and estate:maturity. skos:scopeNote says what
+# the term is not. Every relation between two entities is an object property with an inverse; one
+# that carries data puts it on an RDF 1.2 reifier, described where those relations are declared.
+
+estate:
+    a owl:Ontology ;
+    dcterms:title "Operational Estate"@en ;
+    dcterms:description "An open, vendor-neutral ontology of a software estate: what is built, where it runs, who owns it, how it is delivered, and how to reach it."@en ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    owl:versionInfo "0.1.0-draft" ;
+    rdfs:seeAlso <https://github.com/TheRealOpsCanvas/operational-estate> .
+
+estate:Scope
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Scope"@en ;
+    skos:definition "The named unit a Service Instance is placed in and its runtime things are owned by: an Environment or a Core Infrastructure."@en ;
+    skos:scopeNote "A grouping, not something with individuals of its own. It exists because inScope ranges over exactly its members. Not a place: an Environment spans whatever clusters and accounts it uses."@en ;
+    estate:maturity "draft" .
+
+#################################################################
+# Annotations
+#################################################################
+
+estate:maturity
+    a owl:AnnotationProperty ;
+    rdfs:label "maturity"@en ;
+    skos:definition "How settled a term is: \"draft\" may be renamed or removed; \"stable\" is only added to or deprecated."@en .
+
+estate:keyRule
+    a owl:AnnotationProperty ;
+    rdfs:label "key rule"@en ;
+    skos:definition "What identifies an individual of a class, as the specification states it."@en .
+
+#################################################################
+# Root and groupings
+#################################################################
+
+estate:Entity
+    a owl:Class ;
+    rdfs:label "Entity"@en ;
+    skos:definition "A thing in the estate that has a key and is looked up by it: an Application, a Service, a Repository, and every other class the specification defines as part of the estate."@en ;
+    skos:scopeNote "Not everything in an estate graph: a Detail and an Identifier describe entities or their relations and are never looked up on their own."@en ;
+    estate:maturity "draft" .
+
+estate:Software
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Software"@en ;
+    skos:definition "What is built: an Application or a Service."@en ;
+    skos:scopeNote "A grouping, not something with individuals of its own. It exists because implementedIn and provisionedFor range over exactly its members."@en ;
+    estate:maturity "draft" .
+
+estate:Runtime
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Runtime"@en ;
+    skos:definition "What is declared or reported in a cloud or cluster to run the software: a Service Instance, a Declared Resource, or a Deployed Resource."@en ;
+    skos:scopeNote "A grouping, not something with individuals of its own. It exists because connectsTo runs from exactly its members. Environment is not Runtime: its Instances run, the Environment does not."@en ;
+    estate:maturity "draft" .
+
+#################################################################
+# Classes
+#################################################################
+
+estate:Application
+    a owl:Class ;
+    rdfs:subClassOf estate:Software ;
+    rdfs:label "Application"@en ;
+    skos:definition "A product or capability that delivers value to its users: a set of Services and the Environments they are deployed into. It needs no repository of its own; in an estate of services it is named where it is composed and deployed."@en ;
+    skos:scopeNote "Not a single deployable, which is a Service, and not what it runs on: its Service Instances run on Declared Resources, provisioned by its own Environments, by Core Infrastructure, by the Application itself or one of its Services across every Environment, such as the Application's DNS zone or a Service's image registry, or by one Service Instance, when the deployment code declares a resource for that Instance alone, such as its queue, or its chart creates one, such as a load balancer."@en ;
+    estate:keyRule "Its identifying name when its key is first established; descriptive renames preserve the established key."@en ;
+    estate:maturity "draft" .
+
+estate:Service
+    a owl:Class ;
+    rdfs:subClassOf estate:Software ;
+    rdfs:label "Service"@en ;
+    skos:altLabel "the service"@en ;
+    skos:definition "A deployable unit of software that implements all or part of an Application: the unit itself, the same Service in every Environment. A monolith is an Application with one Service. A Service may be upstream, deployed from a chart or image nobody in the estate builds; it then has no implementedIn and no Build, and is not incomplete for lacking them."@en ;
+    skos:scopeNote "Never a running copy, which is a Service Instance."@en ;
+    estate:keyRule "The Repository that declares it and its identifying name when its key is first established; descriptive renames preserve the established key."@en ;
+    estate:maturity "draft" .
+
+estate:Environment
+    a owl:Class ;
+    rdfs:subClassOf estate:Scope ;
+    rdfs:label "Environment"@en ;
+    skos:altLabel "app-env"@en, "the environment"@en, "stage"@en ;
+    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. A Declared Resource whose declaration is in its own code is provisionedFor it; a Service Instance deployed into it is inScope it."@en ;
+    skos:scopeNote "Not the cluster or account it runs in, and not shared between Applications: what several Applications' Environments share is Core Infrastructure. It does not run; its Service Instances do."@en ;
+    estate:keyRule "Its asserted Application name and its identifying name when its key is first established; descriptive renames of either entity preserve this key."@en ;
+    estate:maturity "draft" .
+
+estate:ServiceInstance
+    a owl:Class ;
+    rdfs:subClassOf estate:Runtime ;
+    rdfs:label "Service Instance"@en ;
+    skos:altLabel "Deployed Instance"@en ;
+    skos:definition "One deployment of one Service into one Scope: an Environment, or a Core Infrastructure for software the platform installs, such as an ingress controller. Its Service is always a Service, never an Application, so every question about software takes one path from an Instance through its Service to its Application."@en ;
+    skos:scopeNote "Not one replica, and not a virtual machine instance. \"Deployed Instance\" is a draft rename."@en ;
+    estate:keyRule "Its Scope's established key and its deployed name when its key is first established; descriptive renames preserve this key."@en ;
+    estate:maturity "draft" .
+
+estate:CoreInfrastructure
+    a owl:Class ;
+    rdfs:subClassOf estate:Scope ;
+    rdfs:label "Core Infrastructure"@en ;
+    skos:altLabel "landing zone"@en ;
+    skos:definition "Infrastructure declared outside the declarations of any single Environment, Application, or Service: a platform team's repository, stack, or module. It is an owner: Declared Resources are provisioned for it, and the Service Instances of the software it installs are in it. The test is where the declaration lives, not how many Environments use it today."@en ;
+    skos:scopeNote "Not a place and not the cluster provisioned for it, which is a Declared Resource. Not an Application."@en ;
+    estate:keyRule "The Repository, the stack, module, or root that declares it, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
+    estate:maturity "draft" .
+
+estate:DeclaredResource
+    a owl:Class ;
+    rdfs:subClassOf estate:Runtime ;
+    rdfs:label "Declared Resource"@en ;
+    skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret, a role or a service account. It has exactly one owner. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
+    skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
+    estate:keyRule "The Repository that declares it, a source kind, the declared address (an instance address for each resource a repeated declaration creates), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
+    estate:maturity "draft" .
+
+estate:DeployedResource
+    a owl:Class ;
+    rdfs:subClassOf estate:Runtime ;
+    rdfs:label "Deployed Resource"@en ;
+    skos:definition "A thing in a cloud or cluster as it is reported to exist, by a provisioning tool's record of what it made or by the provider itself, as of when it was reported. It is declaredAs the Declared Resource whose declaration produced it, and one declaration may be deployed as many. One declaredAs nothing is a gap."@en ;
+    skos:scopeNote "Not a confirmation that the thing is running now, which is a query to the provider. Not an owner of anything and owned by nothing of its own: it takes its Declared Resource's owner. Not a replica, pod, or task a Service Instance's deployment makes, nor the workload object it deploys, which are live and the provider's. Not an Identity and not a Cloud Account, even where a module creates one."@en ;
+    skos:altLabel "cloud resource"@en ;
+    estate:keyRule "Its provider and the provider's id for it: unique across the provider, in the one form the provider uses in its own references."@en ;
+    estate:maturity "draft" .
+
+estate:Identity
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Identity"@en ;
+    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, an Environment reached through it, a trust policy that names it by its provider identifier, or a report of it, never by its own declaration alone or a Workstation Identity. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
+    skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
+    estate:keyRule "Its provider and the provider's identifier for it. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
+    estate:maturity "draft" .
+
+estate:WorkstationIdentity
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Workstation Identity"@en ;
+    skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account or cluster its configuration points it at, and assumes the Identity its configuration names or hands authentication off to, where it has one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
+    skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such as a store path under their home directory, because it never leaves that workstation; a sign-in as the practitioner's own user account assumes nothing, because no Identity is a person, while one that names a permission set or role assumes that. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
+    skos:altLabel "profile"@en, "local credential"@en ;
+    estate:keyRule "Whatever lets its implementation activate the same credential again: stable while the credential's configuration is unchanged, never changed by another credential added beside it, distinct for two credentials a tool would activate differently, and never carrying a secret. It may hold what identifies the practitioner at the workstation. It is in no graph that leaves the workstation and is never merged with one from another, so no two implementations need to agree on it; typically it is the tool and the selection passed to it, with the store where the tool reads more than one."@en ;
+    estate:maturity "draft" .
+
+estate:CloudAccount
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Cloud Account"@en ;
+    skos:altLabel "account"@en, "project"@en, "subscription"@en ;
+    skos:definition "An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Declared Resources, Deployed Resources, and Identities sit within, that credentials are used in, and that charges belonging to no resource land on."@en ;
+    skos:scopeNote "A place things live, not a thing that runs: not a Declared or Deployed Resource, and not a unit a practitioner defines."@en ;
+    estate:keyRule "Its provider and the provider's id."@en ;
+    estate:maturity "draft" .
+
+estate:Repository
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Repository"@en ;
+    skos:altLabel "repo"@en ;
+    skos:definition "A version-controlled store of files. Where things are declared; hasCode records whether it holds software, hasIaC whether it holds infrastructure as code, and hasPipelines whether it holds Pipelines, each independently of the others."@en ;
+    skos:scopeNote "Neither software nor runtime."@en ;
+    estate:keyRule "Its canonical remote."@en ;
+    estate:maturity "draft" .
+
+estate:Pipeline
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Pipeline"@en ;
+    skos:definition "A CI/CD definition file, such as a GitHub Actions workflow or a .gitlab-ci.yml, declared in its Repository, with the events it listens for. Every definition file is a Pipeline, whether or not any of its jobs relates it to anything else."@en ;
+    skos:scopeNote "A job is never an entity: it is data on the relations out of a Pipeline."@en ;
+    estate:keyRule "Its Repository and its definition path."@en ;
+    estate:maturity "draft" .
+
+estate:ExternalSystem
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "External System"@en ;
+    skos:definition "Something the estate references and nothing in it provisions: a tool a thing is observed by, a hosted destination a Pipeline delivers to, or something a runtime thing reaches beyond the estate, such as a hosted API or an interconnection fabric."@en ;
+    skos:scopeNote "Anything with a class of its own is not an External System: a role is an Identity; a cluster, registry repository, or bucket is a Declared Resource; an account is a Cloud Account; a fabric connection the estate declares is a Declared Resource; an API another Application in the estate serves is that Service Instance. Once a source the estate reads reports it as a Deployed Resource, the External System is invalidated, never rewritten."@en ;
+    estate:keyRule "Its kind and its address, where it is reached at one: the host, or the host and the part of the path that names the system, lowercased and without what names something within it. Its provider is then a value, not part of the key. A system with no address is keyed by its provider, kind, and name. A system the organization runs outside every Cloud Account, in its own building or a colocation facility, has the provider on-premises: the provider names who runs a system, never the facility it sits in."@en ;
+    estate:maturity "draft" .
+
+estate:Team
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Team"@en ;
+    skos:altLabel "owner"@en ;
+    skos:definition "A group of people who work on part of the estate, named as its sources name it, each name an alternate name of one Team. A Team owns things and contains no one."@en ;
+    skos:scopeNote "Not a person, and it has no members in the estate."@en ;
+    estate:keyRule "Its name."@en ;
+    estate:maturity "draft" .
+
+estate:Identifier
+    a owl:Class ;
+    rdfs:label "Identifier"@en ;
+    skos:definition "One name and value a tool knows a thing by, as the tool spells both."@en ;
+    estate:maturity "draft" .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( estate:Application estate:Service estate:Environment estate:ServiceInstance
+                  estate:CoreInfrastructure estate:DeclaredResource estate:DeployedResource estate:Identity
+                  estate:WorkstationIdentity estate:CloudAccount
+                  estate:Repository estate:Pipeline estate:ExternalSystem estate:Team ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( estate:Entity estate:Identifier estate:Detail ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( estate:Trigger estate:Deployment estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Access estate:Pull ) .
+
+#################################################################
+# Relations that carry nothing
+#################################################################
+
+estate:memberOf
+    a owl:ObjectProperty ;
+    rdfs:label "member of"@en ;
+    rdfs:domain estate:Service ;
+    rdfs:range estate:Application ;
+    owl:inverseOf estate:hasMember ;
+    skos:definition "The Application a Service is part of. A Service may be a member of several."@en ;
+    skos:scopeNote "Not ownership, which is ownedBy."@en ;
+    estate:maturity "draft" .
+
+estate:hasMember
+    a owl:ObjectProperty ;
+    rdfs:label "has member"@en ;
+    skos:definition "A Service that is part of an Application."@en ;
+    estate:maturity "draft" .
+
+estate:implementedIn
+    a owl:ObjectProperty ;
+    rdfs:label "implemented in"@en ;
+    rdfs:domain estate:Software ;
+    rdfs:range estate:Repository ;
+    owl:inverseOf estate:implements ;
+    skos:definition "The Repository whose code implements an Application or Service."@en ;
+    skos:scopeNote "Not where it is declared for deployment, which is declaredIn, and absent for an upstream Service."@en ;
+    estate:maturity "draft" .
+
+estate:implements
+    a owl:ObjectProperty ;
+    rdfs:label "implements"@en ;
+    skos:definition "Software whose code a Repository holds."@en ;
+    estate:maturity "draft" .
+
+estate:declaredIn
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "declared in"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Service estate:Pipeline estate:CoreInfrastructure estate:DeclaredResource ) ] ;
+    rdfs:range estate:Repository ;
+    owl:inverseOf estate:declares ;
+    skos:definition "The Repository whose files declare an entity, and whose identity is part of that entity's key."@en ;
+    skos:scopeNote "Containment in the key, not a relation resolved later."@en ;
+    estate:maturity "draft" .
+
+estate:declares
+    a owl:ObjectProperty ;
+    rdfs:label "declares"@en ;
+    skos:definition "An entity a Repository's files declare."@en ;
+    estate:maturity "draft" .
+
+estate:inScope
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "in scope"@en ;
+    skos:altLabel "in environment"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range estate:Scope ;
+    owl:inverseOf estate:hasInstance ;
+    skos:definition "The one Scope a Service Instance is deployed into, an Environment or a Core Infrastructure, whose key is part of the Instance's key."@en ;
+    estate:maturity "draft" .
+
+estate:hasInstance
+    a owl:ObjectProperty ;
+    rdfs:label "has instance"@en ;
+    skos:definition "A Service Instance deployed into an Environment or a Core Infrastructure."@en ;
+    estate:maturity "draft" .
+
+estate:deployedFrom
+    a owl:ObjectProperty ;
+    rdfs:label "deployed from"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Environment estate:ServiceInstance ) ] ;
+    rdfs:range estate:Repository ;
+    owl:inverseOf estate:deploymentSourceOf ;
+    skos:definition "A Repository an Environment or Service Instance is deployed from. One may be deployed from several, such as a Repository whose Pipeline applies an Environment's infrastructure and another whose Pipeline deploys its workloads."@en ;
+    estate:maturity "draft" .
+
+estate:deploymentSourceOf
+    a owl:ObjectProperty ;
+    rdfs:label "deployment source of"@en ;
+    skos:definition "An Environment or Service Instance a Repository deploys."@en ;
+    estate:maturity "draft" .
+
+estate:provisionedFor
+    a owl:ObjectProperty ;
+    rdfs:label "provisioned for"@en ;
+    rdfs:domain estate:DeclaredResource ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
+    owl:inverseOf estate:hasProvisioned ;
+    skos:definition "The owner a Declared Resource is provisioned for, read from the module or chart boundary its declaration sits inside: an Environment's, a Core Infrastructure's, an Application's or a Service's outside any one Environment, or one Service Instance's. A Declared Resource has exactly one."@en ;
+    skos:scopeNote "Not who or what applied the declaration; a Pipeline that applies it deploys its owner."@en ;
+    estate:maturity "draft" .
+
+estate:hasProvisioned
+    a owl:ObjectProperty ;
+    rdfs:label "has provisioned"@en ;
+    skos:definition "A Declared Resource whose declaration an owner holds."@en ;
+    estate:maturity "draft" .
+
+estate:resolvedFrom
+    a owl:ObjectProperty ;
+    rdfs:label "resolved from"@en ;
+    rdfs:domain estate:Identity ;
+    rdfs:range estate:DeclaredResource ;
+    owl:inverseOf estate:resolvesTo ;
+    skos:definition "The Declared Resource whose declaration creates an Identity, where the estate has read one and it gives the Identity's provider identifier. An Identity has at most one that has not been invalidated."@en ;
+    skos:scopeNote "Not part of the Identity's key, which is its provider's identifier, and not declaredIn, which is containment in a key. Not declaredAs, whose subject is a Deployed Resource. Not who uses or assumes the Identity: that is runsAs, accessedAs, trusts and assumes."@en ;
+    estate:maturity "draft" .
+
+estate:resolvesTo
+    a owl:ObjectProperty ;
+    rdfs:label "resolves to"@en ;
+    skos:definition "An Identity a Declared Resource's declaration creates."@en ;
+    estate:maturity "draft" .
+
+estate:runsOn
+    a owl:ObjectProperty ;
+    rdfs:label "runs on"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    owl:inverseOf estate:hosts ;
+    skos:definition "The resource, declared or deployed, a Service Instance runs on: a cluster, a virtual machine, a function runtime."@en ;
+    skos:scopeNote "Not what the Instance is, which is providedAs."@en ;
+    estate:maturity "draft" .
+
+estate:hosts
+    a owl:ObjectProperty ;
+    rdfs:label "hosts"@en ;
+    skos:definition "A Service Instance a resource runs."@en ;
+    estate:maturity "draft" .
+
+estate:providedAs
+    a owl:ObjectProperty ;
+    rdfs:label "provided as"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    owl:inverseOf estate:provides ;
+    skos:definition "The resource, declared or deployed, a Service Instance is, such as a serverless function."@en ;
+    skos:scopeNote "Not what it runs on, which is runsOn."@en ;
+    estate:maturity "draft" .
+
+estate:provides
+    a owl:ObjectProperty ;
+    rdfs:label "provides"@en ;
+    skos:definition "The Service Instance a resource is the runtime form of."@en ;
+    estate:maturity "draft" .
+
+estate:declaredAs
+    a owl:ObjectProperty ;
+    rdfs:label "declared as"@en ;
+    rdfs:domain estate:DeployedResource ;
+    rdfs:range estate:DeclaredResource ;
+    owl:inverseOf estate:deployedAs ;
+    skos:definition "The Declared Resource whose declaration produced a Deployed Resource, as whatever reported the Deployed Resource says."@en ;
+    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. A Deployed Resource has at most one current declaredAs. A relation that may end at a Declared or a Deployed Resource ends at the one its evidence names, and a walk follows declaredAs both ways."@en ;
+    estate:maturity "draft" .
+
+estate:deployedAs
+    a owl:ObjectProperty ;
+    rdfs:label "deployed as"@en ;
+    skos:definition "A Deployed Resource a Declared Resource's declaration produced: one for a plain declaration, or for one element of a repeated declaration, and every resource inside the module for a module call."@en ;
+    estate:maturity "draft" .
+
+estate:within
+    a owl:ObjectProperty ;
+    rdfs:label "within"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource estate:Identity estate:CloudAccount ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource ) ] ;
+    owl:inverseOf estate:contains ;
+    skos:definition "The Cloud Account, Declared Resource, or Deployed Resource a thing sits within: a resource in an account, a namespace in a cluster, a member account in its organization, a subnet, route table, or security group in its network."@en ;
+    skos:scopeNote "Not what a resource attaches to, which can change while the resource stays the same: a cluster, machine, or load balancer connectsTo its subnets."@en ;
+    estate:maturity "draft" .
+
+estate:contains
+    a owl:ObjectProperty ;
+    rdfs:label "contains"@en ;
+    skos:definition "A thing that sits within a Cloud Account, Declared Resource, or Deployed Resource."@en ;
+    estate:maturity "draft" .
+
+estate:connectsTo
+    a owl:ObjectProperty ;
+    rdfs:label "connects to"@en ;
+    skos:altLabel "depends on"@en ;
+    rdfs:domain estate:Runtime ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:connectedFrom ;
+    skos:definition "What a runtime thing reaches or uses: for a Service Instance, read from the connection strings, hostnames, environment variables, and service references in its configuration; for a Declared Resource, read from the references in its declaration, such as a cluster's subnets and security groups; for a Deployed Resource, read from what is reported as referenced by it, such as the subnet a NAT gateway was deployed into. It may end at an External System the runtime thing reaches beyond the estate, such as a hosted API a workload calls or the interconnection fabric a dedicated link lands on."@en ;
+    skos:scopeNote "Never inferred from a name. Never runs from an External System, whose own connections the estate does not describe. Not a claim that the connection is critical: what it means at runtime is a reading of the manifest it cites. Not apply or startup order, which Terraform and Compose call depends_on."@en ;
+    estate:maturity "draft" .
+
+estate:connectedFrom
+    a owl:ObjectProperty ;
+    rdfs:label "connected from"@en ;
+    skos:definition "A runtime thing that reaches this one."@en ;
+    estate:maturity "draft" .
+
+estate:runsAs
+    a owl:ObjectProperty ;
+    rdfs:label "runs as"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:Pipeline ) ] ;
+    rdfs:range estate:Identity ;
+    owl:inverseOf estate:actsFor ;
+    skos:definition "The Identity a workload or a pipeline acts as."@en ;
+    skos:scopeNote "A Pipeline's carries the job that acts as it, one detail per job."@en ;
+    estate:maturity "draft" .
+
+estate:Assumption
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Assumption"@en ;
+    estate:detailOf estate:runsAs ;
+    skos:definition "The details of a runsAs: where a Pipeline acts as the Identity, the job that does. A workload's runsAs carries no data and has no detail."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+estate:actsFor
+    a owl:ObjectProperty ;
+    rdfs:label "acts for"@en ;
+    skos:definition "A workload or pipeline that acts as an Identity."@en ;
+    estate:maturity "draft" .
+
+estate:assumes
+    a owl:ObjectProperty ;
+    rdfs:label "assumes"@en ;
+    rdfs:domain estate:WorkstationIdentity ;
+    rdfs:range estate:Identity ;
+    owl:inverseOf estate:assumedBy ;
+    skos:definition "The Identity a Workstation Identity lets a local process act as, established where the credential's own configuration gives that Identity's provider identifier, or hands authentication to a command that gives it, or to another Workstation Identity on the same workstation, whose Identity it then assumes, at the end of any chain of such hand-offs. A principal the command gives itself takes precedence."@en ;
+    skos:scopeNote "Not runsAs, whose subject is a workload or a pipeline. Not accessedAs, which is read from a repository and says which Identity an Environment is reached through. Not established by a name matching an Access's credential name, which the same name on another workstation may not mean, or by a command that names no credential the workstation holds. In no graph that leaves the workstation."@en ;
+    estate:maturity "draft" .
+
+estate:assumedBy
+    a owl:ObjectProperty ;
+    rdfs:label "assumed by"@en ;
+    skos:definition "A Workstation Identity that lets a local process act as an Identity."@en ;
+    estate:maturity "draft" .
+
+estate:actsOn
+    a owl:ObjectProperty ;
+    rdfs:label "acts on"@en ;
+    rdfs:domain estate:WorkstationIdentity ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource ) ] ;
+    owl:inverseOf estate:actedOnBy ;
+    skos:definition "What a Workstation Identity's configuration points it at: the Cloud Account a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the cluster a context names, never a context's namespace, which is a default any command can override. The credential reaches that and everything within it."@en ;
+    skos:scopeNote "Not usedIn, which is read from a repository and says where a team's agreed credential is used. Not assumes: it says where a credential points, never that what it acts as holds any right there, which the provider answers. In no graph that leaves the workstation."@en ;
+    estate:maturity "draft" .
+
+estate:actedOnBy
+    a owl:ObjectProperty ;
+    rdfs:label "acted on by"@en ;
+    skos:definition "A Workstation Identity whose configuration points it at a Cloud Account or cluster."@en ;
+    estate:maturity "draft" .
+
+estate:trusts
+    a owl:ObjectProperty ;
+    rdfs:label "trusts"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Identity estate:DeclaredResource ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeclaredResource estate:DeployedResource ) ] ;
+    owl:inverseOf estate:trustedBy ;
+    skos:definition "What a principal's trust policy allows to assume it, read from the declaration: a Pipeline or Repository by its CI identity, another Identity, or a Declared or Deployed Resource such as a cluster's OIDC provider. Its subject is the Declared Resource that declares the one principal the policy governs, wherever the policy itself is declared, or the Identity where that declaration has not been read or declares more than one principal, as a call to a module the repository does not contain may. A policy that names one principal of such a declaration trusts that principal's Identity, and waits for it, never the shared declaration."@en ;
+    skos:scopeNote "Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
+    estate:maturity "draft" .
+
+estate:trustedBy
+    a owl:ObjectProperty ;
+    rdfs:label "trusted by"@en ;
+    skos:definition "An Identity, or a Declared Resource that declares one, whose trust policy allows something to assume it."@en ;
+    estate:maturity "draft" .
+
+estate:ownedBy
+    a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Application estate:Service estate:Repository estate:CoreInfrastructure estate:CloudAccount estate:DeclaredResource estate:Identity ) ] ;
+    rdfs:range estate:Team ;
+    owl:inverseOf estate:owns ;
+    skos:definition "The Team whose thing it is. Evidence that names only individuals establishes no owner."@en ;
+    skos:scopeNote "Not membership, which is memberOf."@en ;
+    estate:maturity "draft" .
+
+estate:owns
+    a owl:ObjectProperty ;
+    rdfs:label "owns"@en ;
+    skos:definition "A thing a Team owns."@en ;
+    estate:maturity "draft" .
+
+estate:placedUnder
+    a owl:ObjectProperty ;
+    rdfs:label "placed under"@en ;
+    rdfs:domain estate:Environment ;
+    rdfs:range estate:Application ;
+    owl:inverseOf estate:places ;
+    skos:definition "The Application an Environment belongs to, resolved by name from the Application its key asserted."@en ;
+    estate:maturity "draft" .
+
+estate:places
+    a owl:ObjectProperty ;
+    rdfs:label "places"@en ;
+    skos:definition "The inverse of placedUnder."@en ;
+    estate:maturity "draft" .
+
+estate:instantiatedFrom
+    a owl:ObjectProperty ;
+    rdfs:label "instantiated from"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range estate:Service ;
+    owl:inverseOf estate:instantiatedAs ;
+    skos:definition "The one Service a Service Instance is a deployment of, resolved by name when either side arrives."@en ;
+    estate:maturity "draft" .
+
+estate:instantiatedAs
+    a owl:ObjectProperty ;
+    rdfs:label "instantiated as"@en ;
+    skos:definition "The inverse of instantiatedFrom."@en ;
+    estate:maturity "draft" .
+
+#################################################################
+# Relations that carry data
+#
+# A relation that carries data of its own, such as the job a pipeline deploys with, is stated as
+# the relation, and the data is put on a detail: an RDF 1.2 reifier of that triple, whose class
+# names the relation it describes with estate:detailOf. The relation is the fact; a detail is
+# optional, and one relation may have several, told apart by their key. A detail is named by an
+# IRI derived from its key, never a blank node, and the triple it reifies is asserted. The detail
+# classes store a relation's data; they are not things in the estate.
+#
+#     :deploy-yml estate:deploys :user-svc-prod ~ :d {| estate:job "deploy-prod" |} .
+#################################################################
+
+estate:detailOf
+    a owl:AnnotationProperty ;
+    rdfs:label "detail of"@en ;
+    skos:definition "The relation whose triples a detail class's individuals reify, with rdf:reifies."@en .
+
+estate:Detail
+    a owl:Class ;
+    rdfs:label "Detail"@en ;
+    skos:definition "An RDF 1.2 reifier of one relation between two entities, carrying that relation's data. Its class names the relation, with estate:detailOf."@en ;
+    skos:scopeNote "Not an entity: it is identified by the relation it reifies, not looked up on its own. Not a statement that the relation holds; the relation is asserted separately."@en ;
+    estate:maturity "draft" .
+
+estate:triggers
+    a owl:ObjectProperty ;
+    rdfs:label "triggers"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range estate:Pipeline ;
+    owl:inverseOf estate:triggeredBy ;
+    skos:definition "A Pipeline another Pipeline starts from one of its jobs."@en ;
+    skos:scopeNote "States that the trigger is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
+    estate:maturity "draft" .
+
+estate:triggeredBy
+    a owl:ObjectProperty ;
+    rdfs:label "triggered by"@en ;
+    skos:definition "The inverse of triggers."@en ;
+    estate:maturity "draft" .
+
+estate:Trigger
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Trigger"@en ;
+    estate:detailOf estate:triggers ;
+    skos:definition "The details of a triggers: the job, and the variables it sends."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+estate:deploys
+    a owl:ObjectProperty ;
+    rdfs:label "deploys"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
+    owl:inverseOf estate:deployedBy ;
+    skos:definition "An owner whose declarations a Pipeline applies: an Environment or Service Instance it deploys into, or the Core Infrastructure, Application, or Service whose infrastructure it applies. Its targets are the owners provisionedFor names, so the Pipeline that changes a Declared Resource is one join away."@en ;
+    skos:scopeNote "States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
+    estate:maturity "draft" .
+
+estate:deployedBy
+    a owl:ObjectProperty ;
+    rdfs:label "deployed by"@en ;
+    skos:definition "The inverse of deploys."@en ;
+    estate:maturity "draft" .
+
+estate:Deployment
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Deployment"@en ;
+    estate:detailOf estate:deploys ;
+    skos:definition "The details of a deploys: the job and the variables it sets, and the pinned location it writes: repository, path, field, commit, and the value declared there."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+estate:builds
+    a owl:ObjectProperty ;
+    rdfs:label "builds"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range estate:Service ;
+    owl:inverseOf estate:builtBy ;
+    skos:definition "A Service whose artifact a Pipeline builds."@en ;
+    estate:maturity "draft" .
+
+estate:builtBy
+    a owl:ObjectProperty ;
+    rdfs:label "built by"@en ;
+    skos:definition "The inverse of builds."@en ;
+    estate:maturity "draft" .
+
+estate:Build
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Build"@en ;
+    estate:detailOf estate:builds ;
+    skos:definition "The details of a builds: the job, and the tag scheme that links a tag to the commit it came from."@en ;
+    skos:scopeNote "The artifact itself is not modeled."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+estate:deliversTo
+    a owl:ObjectProperty ;
+    rdfs:label "delivers to"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:deliveredToBy ;
+    skos:definition "A registry, image repository, bucket, or hosted destination a Pipeline delivers an artifact to. A self-hosted registry is the Service Instance that serves it."@en ;
+    estate:maturity "draft" .
+
+estate:deliveredToBy
+    a owl:ObjectProperty ;
+    rdfs:label "delivered to by"@en ;
+    skos:definition "The inverse of deliversTo."@en ;
+    estate:maturity "draft" .
+
+estate:Delivery
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Delivery"@en ;
+    estate:detailOf estate:deliversTo ;
+    skos:definition "The details of a deliversTo: the job."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+estate:pullsFrom
+    a owl:ObjectProperty ;
+    rdfs:label "pulls from"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:pulledBy ;
+    skos:definition "The image repository or registry a Service Instance's images are pulled from, read from the image references in its manifest, values, or task definition. A self-hosted registry is the Service Instance that serves it. With deliversTo, the registries in an estate are the targets of these relations."@en ;
+    skos:scopeNote "Not a pull that happened, which is live and held by the registry."@en ;
+    estate:maturity "draft" .
+
+estate:pulledBy
+    a owl:ObjectProperty ;
+    rdfs:label "pulled by"@en ;
+    skos:definition "The inverse of pullsFrom."@en ;
+    estate:maturity "draft" .
+
+estate:Pull
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Pull"@en ;
+    estate:detailOf estate:pullsFrom ;
+    skos:definition "The details of a pullsFrom: the image reference as declared, and the name of the pull secret, if one is declared."@en ;
+    skos:scopeNote "Never carries the pull secret's value."@en ;
+    estate:keyRule "The relation it reifies."@en ;
+    estate:maturity "draft" .
+
+estate:readsSecretsFrom
+    a owl:ObjectProperty ;
+    rdfs:label "reads secrets from"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:Pipeline ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:secretsReadBy ;
+    skos:definition "A store a workload or pipeline reads secrets from. The secret stores in an estate are the targets of this relation."@en ;
+    estate:maturity "draft" .
+
+estate:secretsReadBy
+    a owl:ObjectProperty ;
+    rdfs:label "secrets read by"@en ;
+    skos:definition "The inverse of readsSecretsFrom."@en ;
+    estate:maturity "draft" .
+
+estate:SecretRead
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Secret Read"@en ;
+    estate:detailOf estate:readsSecretsFrom ;
+    skos:definition "The details of a readsSecretsFrom: the path or name of the secret read."@en ;
+    skos:scopeNote "Never carries the secret's value."@en ;
+    estate:keyRule "The relation it reifies, and its secret path."@en ;
+    estate:maturity "draft" .
+
+estate:observedBy
+    a owl:ObjectProperty ;
+    rdfs:label "observed by"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:Environment estate:Pipeline estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:ServiceInstance estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:observes ;
+    skos:definition "A tool that observes a thing."@en ;
+    estate:maturity "draft" .
+
+estate:observes
+    a owl:ObjectProperty ;
+    rdfs:label "observes"@en ;
+    skos:definition "The inverse of observedBy."@en ;
+    estate:maturity "draft" .
+
+estate:Observation
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Observation"@en ;
+    estate:detailOf estate:observedBy ;
+    skos:definition "The details of an observedBy: the identifiers the tool knows the thing by, recorded where their evidence is."@en ;
+    skos:scopeNote "Identifiers are never normalized across tools."@en ;
+    estate:keyRule "The relation it reifies."@en ;
+    estate:maturity "draft" .
+
+estate:accessedAs
+    a owl:ObjectProperty ;
+    rdfs:label "accessed as"@en ;
+    rdfs:domain estate:Environment ;
+    rdfs:range estate:Identity ;
+    owl:inverseOf estate:accesses ;
+    skos:definition "A credential a practitioner can hold for deploying or operating an Environment: a role people assume, or the profile name the repository's scripts pass."@en ;
+    skos:scopeNote "Not the Identity a pipeline acts as, which is runsAs, even where that pipeline deploys the Environment. Not the credential one workstation holds, which is a Workstation Identity that assumes the Identity. Not where the Environment runs."@en ;
+    estate:maturity "draft" .
+
+estate:accesses
+    a owl:ObjectProperty ;
+    rdfs:label "accesses"@en ;
+    skos:definition "The inverse of accessedAs."@en ;
+    estate:maturity "draft" .
+
+estate:Access
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Access"@en ;
+    estate:detailOf estate:accessedAs ;
+    skos:definition "The details of an accessedAs: the profile name the repository's scripts pass, and the Cloud Account the credential is used in, each where a repository states it."@en ;
+    skos:scopeNote "Not where the Environment runs, and not the Cloud Account its Identity is within. It exists only once the Identity is known."@en ;
+    estate:keyRule "The relation it reifies, and the Cloud Account it is used in, where it has one."@en ;
+    estate:maturity "draft" .
+
+estate:copiedTo
+    a owl:ObjectProperty ;
+    rdfs:label "copied to"@en ;
+    skos:altLabel "backed up to"@en, "replicated to"@en, "backup target"@en ;
+    rdfs:domain estate:Runtime ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:holdsCopyOf ;
+    skos:definition "What holds a copy of a runtime thing's data, as a declaration names it: a bucket a database is exported to, a vault or backup plan that holds a volume's or cluster's backups, a replica in another region, the Service Instance serving a self-hosted backup store, a hosted backup service. Where a resource's own declaration turns on copies the provider keeps for it, with no other holder named, the resource is copiedTo itself. Every copiedTo has a Copy that says whether it is a backup or a replica."@en ;
+    skos:scopeNote "Not connectsTo: copying data is not what a workload reaches at runtime, and an outage walk does not follow it. Not a schedule, a retention, or a lag, which are reads of the cited declaration. Not a copy within one resource that its declaration places in several regions, which is that resource's region. Not a one-off restore or copy someone ran, which is an event and the provider's."@en ;
+    estate:maturity "draft" .
+
+estate:holdsCopyOf
+    a owl:ObjectProperty ;
+    rdfs:label "holds copy of"@en ;
+    skos:altLabel "replica of"@en ;
+    skos:definition "The inverse of copiedTo."@en ;
+    estate:maturity "draft" .
+
+estate:Copy
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Copy"@en ;
+    estate:detailOf estate:copiedTo ;
+    skos:definition "The details of a copiedTo: its copy kind, what configures it where that is neither end, a Declared Resource, a Service Instance, or a Pipeline and its job, and the regions its copies are held in where the configuring declaration names them."@en ;
+    estate:keyRule "The relation it reifies, its copy kind, and what it is configuredBy, with the job where that is a Pipeline, where it has one."@en ;
+    estate:maturity "draft" .
+
+estate:restoresFrom
+    a owl:ObjectProperty ;
+    rdfs:label "restores from"@en ;
+    skos:altLabel "restore test"@en, "restore drill"@en, "recovery job"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Runtime ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:restoredBy ;
+    skos:definition "What a declared job restores data from: a holder of copies, the target of a copiedTo. A Pipeline's restore job, with the job on the relation, or a scheduled job declared as a resource or deployed as a Service Instance. It is how the restore tests and the recovery path for a copy are found."@en ;
+    skos:scopeNote "Not a restore someone ran by hand, and not a drill run from a runbook that nothing declares. Not the schedule, the scratch target restored into, or whether the last run passed: the schedule is a read of the cited file, and runs are the CI system's or the provider's, queried by the pipeline and job. Not a distinction between a test and a recovery: one job is commonly both, and which it is reads from the file."@en ;
+    estate:maturity "draft" .
+
+estate:restoredBy
+    a owl:ObjectProperty ;
+    rdfs:label "restored by"@en ;
+    skos:definition "The inverse of restoresFrom."@en ;
+    estate:maturity "draft" .
+
+estate:Restore
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Restore"@en ;
+    estate:detailOf estate:restoresFrom ;
+    skos:definition "The details of a restoresFrom: the job in the source Pipeline that restores, and the sources whose copies it restores, wherever the job's definition names them."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+#################################################################
+# Data properties
+#################################################################
+
+estate:key
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "key"@en ;
+    rdfs:domain estate:Entity ;
+    rdfs:range xsd:string ;
+    skos:definition "What identifies an entity, established by its class's key rule and retained through descriptive renames and imports."@en ;
+    estate:maturity "draft" .
+
+estate:name
+    a owl:DatatypeProperty ;
+    rdfs:label "name"@en ;
+    rdfs:domain estate:Entity ;
+    rdfs:range xsd:string ;
+    skos:definition "An entity's current descriptive name as its practitioners use it. A Core Infrastructure may have no known name; its name is not part of its key."@en ;
+    estate:maturity "draft" .
+
+estate:alternateName
+    a owl:DatatypeProperty ;
+    rdfs:label "alternate name"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Application estate:Service estate:Environment estate:ServiceInstance estate:Team ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "Another name an Application, Service, Environment, Service Instance, or Team was committed under or is known by elsewhere. A former descriptive name is retained through rename and import for Application, Service, Environment, and Service Instance."@en ;
+    estate:maturity "draft" .
+
+estate:applicationName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "application name"@en ;
+    rdfs:domain estate:Environment ;
+    rdfs:range xsd:string ;
+    skos:definition "The Application name the evidence for an Environment asserted, whose value at key establishment contributes to its key before placedUnder resolves it. Later descriptive changes do not recompute that key."@en ;
+    estate:maturity "draft" .
+
+estate:deployedName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "deployed name"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range xsd:string ;
+    skos:definition "The name a Service Instance is deployed under. Its value at key establishment contributes to the key; later descriptive changes do not recompute that key."@en ;
+    estate:maturity "draft" .
+
+estate:upstreamPackage
+    a owl:DatatypeProperty ;
+    rdfs:label "upstream package"@en ;
+    rdfs:domain estate:Service ;
+    rdfs:range xsd:string ;
+    skos:definition "The chart or image an upstream Service is deployed from, such as apache/superset."@en ;
+    estate:maturity "draft" .
+
+estate:hasCode
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "has code"@en ;
+    rdfs:domain estate:Repository ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Whether a Repository contains software, where confirmed: source code written to run and do work, such as a service, a library, a script, or tooling."@en ;
+    skos:scopeNote "Not inferred from the Applications and Services recorded as implementedIn it, or from their absence: missing edges mean software not recorded, not absent. Infrastructure as code and CI/CD definitions are not software; a script that runs to change the estate is. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
+    estate:maturity "draft" .
+
+estate:hasIaC
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "has infrastructure as code"@en ;
+    rdfs:domain estate:Repository ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Whether a Repository contains infrastructure as code, where confirmed: declarations of what should exist and how it is configured, which a tool reads to make the estate match them."@en ;
+    skos:scopeNote "Includes a chart or an overlay that configures what a cluster runs, and a program that runs only to produce such declarations. Not a software classification and not inferred from missing relationships. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
+    estate:maturity "draft" .
+
+estate:hasPipelines
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "has pipelines"@en ;
+    rdfs:domain estate:Repository ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Whether a Repository contains Pipelines, CI/CD definition files, where confirmed, independently of its software and its infrastructure as code."@en ;
+    skos:scopeNote "Not inferred from the Pipelines recorded as declaredIn it, or from their absence: a definition file not read is not recorded, not absent. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
+    estate:maturity "draft" .
+
+estate:definitionPath
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "definition path"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range xsd:string ;
+    skos:definition "The path of a Pipeline's definition file in its Repository, which is part of its key."@en ;
+    estate:maturity "draft" .
+
+estate:listensFor
+    a owl:DatatypeProperty ;
+    rdfs:label "listens for"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range xsd:string ;
+    skos:definition "An event that starts a Pipeline, as its definition declares it."@en ;
+    estate:maturity "draft" .
+
+estate:sourceKind
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "source kind"@en ;
+    rdfs:domain estate:DeclaredResource ;
+    rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "terraform" "cloudformation" "cdk" "pulumi" "kubernetes" "compose" ) ] ;
+    skos:definition "The address grammar of a Declared Resource's declaration: \"terraform\", a resource address in its root module; \"cloudformation\", a stack and logical id; \"cdk\", a construct path; \"pulumi\", a URN; \"kubernetes\", a manifest path and object; or \"compose\", a Compose file and a service, network, volume, config, or secret in it."@en ;
+    estate:maturity "draft" .
+
+estate:declaredAddress
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "declared address"@en ;
+    rdfs:domain estate:DeclaredResource ;
+    rdfs:range xsd:string ;
+    skos:definition "Where a Declared Resource is declared in its Repository, in its source kind's grammar."@en ;
+    estate:maturity "draft" .
+
+estate:provider
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "provider"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource estate:Identity estate:CloudAccount estate:ExternalSystem ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "The provider a thing belongs to, such as aws, gcp, azure, kubernetes, or a tool's vendor."@en ;
+    estate:maturity "draft" .
+
+estate:providerId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "provider id"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Identity estate:CloudAccount estate:DeployedResource ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "The identifier a provider gives an Identity, a Cloud Account, or a Deployed Resource, such as an account id, an ARN, or a Kubernetes object's uid, which is part of its key."@en ;
+    estate:maturity "draft" .
+
+estate:systemKind
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "system kind"@en ;
+    rdfs:domain estate:ExternalSystem ;
+    rdfs:range xsd:string ;
+    skos:definition "What kind of External System it is, such as monitoring or package registry."@en ;
+    estate:maturity "draft" .
+
+estate:job
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "job"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Build estate:Delivery estate:Assumption estate:Restore estate:Copy ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "The job in the source Pipeline a relation comes from."@en ;
+    estate:maturity "draft" .
+
+estate:variable
+    a owl:DatatypeProperty ;
+    rdfs:label "variable"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "A variable a Trigger sends or a Deployment's job sets, as NAME=value."@en ;
+    skos:scopeNote "Never a secret's value."@en ;
+    estate:maturity "draft" .
+
+estate:writesRepository
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "writes repository"@en ;
+    rdfs:domain estate:Deployment ;
+    rdfs:range estate:Repository ;
+    skos:definition "The Repository a Deployment writes the deployed version to."@en ;
+    estate:maturity "draft" .
+
+estate:writesPath
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "writes path"@en ;
+    rdfs:domain estate:Deployment ;
+    rdfs:range xsd:string ;
+    skos:definition "The file a Deployment writes the deployed version to."@en ;
+    estate:maturity "draft" .
+
+estate:writesField
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "writes field"@en ;
+    rdfs:domain estate:Deployment ;
+    rdfs:range xsd:string ;
+    skos:definition "The field in that file that holds the deployed version."@en ;
+    estate:maturity "draft" .
+
+estate:atCommit
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "at commit"@en ;
+    rdfs:domain estate:Deployment ;
+    rdfs:range xsd:string ;
+    skos:definition "The commit the write location was read at, so everyone who reads it reads the same value."@en ;
+    estate:maturity "draft" .
+
+estate:declaredValue
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "declared value"@en ;
+    rdfs:domain estate:Deployment ;
+    rdfs:range xsd:string ;
+    skos:definition "The value in a Deployment's written field, read verbatim at the commit it was read at, such as an image tag."@en ;
+    skos:scopeNote "What is declared, never what is running, which is live and held by a tool. An implementation may hold it as data refreshed at each reading of the pinned location rather than as part of the fact it asks a person to review."@en ;
+    estate:maturity "draft" .
+
+estate:tagScheme
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "tag scheme"@en ;
+    rdfs:domain estate:Build ;
+    rdfs:range xsd:string ;
+    skos:definition "How a Build's tag maps to a commit, such as $CI_COMMIT_SHA or a version scheme."@en ;
+    estate:maturity "draft" .
+
+estate:imageReference
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "image reference"@en ;
+    rdfs:domain estate:Pull ;
+    rdfs:range xsd:string ;
+    skos:definition "The image a Pull names, as its manifest declares it, such as registry.example.com/shop/user-svc:1.4.2."@en ;
+    estate:maturity "draft" .
+
+estate:pullSecretName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "pull secret name"@en ;
+    rdfs:domain estate:Pull ;
+    rdfs:range xsd:string ;
+    skos:definition "The name of the secret a Pull authenticates with, as its manifest declares it."@en ;
+    skos:scopeNote "Never the secret's value."@en ;
+    estate:maturity "draft" .
+
+estate:secretPath
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "secret path"@en ;
+    rdfs:domain estate:SecretRead ;
+    rdfs:range xsd:string ;
+    skos:definition "The path or name of the secret read."@en ;
+    estate:maturity "draft" .
+
+estate:credentialName
+    a owl:DatatypeProperty ;
+    rdfs:label "credential name"@en ;
+    rdfs:domain estate:Access ;
+    rdfs:range xsd:string ;
+    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential. A Workstation Identity held under that name is a candidate for the Identity; the name alone never establishes an assumes."@en ;
+    estate:maturity "draft" .
+
+estate:usedIn
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "used in"@en ;
+    rdfs:domain estate:Access ;
+    rdfs:range estate:CloudAccount ;
+    skos:definition "The Cloud Account an Access's credential is used in, where a repository states it."@en ;
+    skos:scopeNote "Not the Cloud Account its Identity is within, which the Identity states, and not an account the Environment is in. Never what the credential grants there."@en ;
+    estate:maturity "draft" .
+
+estate:restoresCopyOf
+    a owl:ObjectProperty ;
+    rdfs:label "restores copy of"@en ;
+    rdfs:domain estate:Restore ;
+    rdfs:range estate:Runtime ;
+    skos:definition "A source whose copy a restore job restores, wherever the job's definition names it: the database whose export it restores from a bucket. It tells sources apart where the holder keeps copies of several, and keeps the restore known where the copy at the holder is not recorded. The source is copiedTo the holder."@en ;
+    skos:scopeNote "Absent where the job's definition does not name what it restores, so the job is a candidate restore for every source the holder keeps a copy of, and an answer says so. Not the scratch target the job restores into."@en ;
+    estate:maturity "draft" .
+
+estate:copyKind
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "copy kind"@en ;
+    rdfs:domain estate:Copy ;
+    rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "backup" "replica" ) ] ;
+    skos:definition "What a copy keeps, read from the declaration that makes it: \"backup\", point-in-time copies, which a later change to the source's data, a deletion or a corruption, does not reach; \"replica\", a continuous copy that follows the source's changes."@en ;
+    skos:scopeNote "Not whether a replica also receives the source's deletions, which most do and some are configured not to, nor whether a backup outlives the deletion of the source itself, as copies a provider keeps for a resource may not, nor whether a replication is synchronous, how often a backup runs, or how long it is kept: each is a read of the declaration that configures the copy."@en ;
+    estate:maturity "draft" .
+
+estate:configuredBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "configured by"@en ;
+    rdfs:domain estate:Copy ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:ServiceInstance estate:Pipeline ) ] ;
+    skos:definition "What configures a copy, where it is neither the source nor the holder: the Declared Resource of a backup plan apart from the vault it writes to, or of a transfer job between two buckets; the Service Instance of a scheduled backup workload; or the Pipeline whose scheduled job makes the copy, with the job on the Copy."@en ;
+    skos:scopeNote "Absent where the source's or the holder's own declaration configures the copy."@en ;
+    estate:maturity "draft" .
+
+estate:copyRegion
+    a owl:DatatypeProperty ;
+    rdfs:label "copy region"@en ;
+    rdfs:domain estate:Copy ;
+    rdfs:range xsd:string ;
+    skos:definition "A region a copy is held in, copied verbatim from the declaration that configures the copy, where it names one. Compared with a resource's region by the same rule as two regions are."@en ;
+    skos:scopeNote "Absent where the declaration names no region, and never the source's region assumed. Not a provider's group of locations, such as a multi-region name, which is not a region. Recorded where the holder's own region does not say where the copies are, as for copies the provider keeps for the resource itself."@en ;
+    estate:maturity "draft" .
+
+estate:identifier
+    a owl:ObjectProperty ;
+    rdfs:label "identifier"@en ;
+    rdfs:domain estate:Observation ;
+    rdfs:range estate:Identifier ;
+    skos:definition "One identifier an Observation's tool knows its source by."@en ;
+    estate:maturity "draft" .
+
+estate:identifierName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "identifier name"@en ;
+    rdfs:domain estate:Identifier ;
+    rdfs:range xsd:string ;
+    skos:definition "The identifier's name as the tool spells it, such as service or service.name."@en ;
+    estate:maturity "draft" .
+
+estate:identifierValue
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "identifier value"@en ;
+    rdfs:domain estate:Identifier ;
+    rdfs:range xsd:string ;
+    skos:definition "The identifier's value as the tool spells it."@en ;
+    estate:maturity "draft" .
+
+estate:networkRole
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "network role"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "network" "subnet" "connector" "exit" "entry" ) ] ;
+    skos:definition "The part a resource plays in how networks are laid out and joined, read from its declared or reported type: \"network\", an isolated address space; \"subnet\", an address range within one network that resources attach to; \"connector\", what joins a network to another network or to something beyond the estate, such as a peering, a transit attachment or its hub, a tunnel, or a dedicated link; \"exit\", what traffic from inside a network reaches the internet through; \"entry\", what the internet reaches inside a network through, such as an internet-facing load balancer or a public address."@en ;
+    skos:scopeNote "Not what a resource joins, which is its connectsTo. Not a hub, which is a connector many networks attach to, counted. Not the kind of connector, which is a read of its cited declaration. Absent on most resources, and on a module call declared as resources with different roles."@en ;
+    estate:maturity "draft" .
+
+estate:region
+    a owl:DatatypeProperty ;
+    rdfs:label "region"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "A provider's region a resource is placed in, copied verbatim from the declaration, the provider's report, or its billing export: one value for each region a source names, so a resource whose declaration places it in several regions carries each. Two resources share a region when their values overlap."@en ;
+    skos:scopeNote "Not part of any key, and never read from a name or a provider id. Not a provider's group of locations, such as a multi-region name, which is not a region and is not expanded into the regions it covers. A Deployed Resource carries the regions it is reported in, each one its Declared Resource carries where that carries any."@en ;
+    estate:maturity "draft" .
+
+estate:zone
+    a owl:DatatypeProperty ;
+    rdfs:label "zone"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "The provider's stable identifier for a zone a resource is placed in, the same in every account, copied verbatim from whichever source states it: one value for each zone a source names. Where a provider's zone names are the same in every account, the name is this identifier."@en ;
+    skos:scopeNote "Not the zone's name in one account, which is accountZone. Not part of any key."@en ;
+    estate:maturity "draft" .
+
+estate:accountZone
+    a owl:DatatypeProperty ;
+    rdfs:label "account zone"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "The name of a zone a resource is placed in, as it reads in the Cloud Account the resource is within, for a provider that names zones differently in each account, copied verbatim from whichever source states it: one value for each zone a source names."@en ;
+    skos:scopeNote "Comparable only with another resource within the same Cloud Account; across accounts, comparing is one query per account for the stable identifiers of its zone names. Not part of any key."@en ;
+    estate:maturity "draft" .
+
+estate:environmentTier
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "environment tier"@en ;
+    skos:altLabel "environment type"@en ;
+    rdfs:domain estate:Environment ;
+    rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "production" "staging" "development" "sandbox" ) ] ;
+    skos:definition "What kind of context an Environment is, where an agent has confirmed it: \"production\", \"staging\", \"development\", or \"sandbox\"."@en ;
+    skos:scopeNote "Never read from the Environment's name. A proposal is not in the graph until it is confirmed. Not a criticality, which is computed from connections when asked and never stored. Not on a Core Infrastructure or a resource: they reach their Environment through their key or their owner."@en ;
+    estate:maturity "draft" .

@@ -1,0 +1,226 @@
+# Copied from https://github.com/TheRealOpsCanvas/operational-estate at commit 8dbc946, ontology/estate-shapes.ttl, unchanged below this line.
+# Licensed under the Apache License, Version 2.0: see LICENSE beside this file.
+@prefix estate:  <https://w3id.org/operational-estate#> .
+@prefix shape:   <https://w3id.org/operational-estate/shapes#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Operational Estate constraints, as SHACL shapes over an estate graph. The prose specification,
+# docs/spec/operational-estate.md section 7, states each constraint; tools/check.py checks that
+# every estate: term a shape names is in the vocabulary.
+#
+# A shape is named for what it constrains. Each carries an rdfs:comment stating its rule in the
+# words section 7 uses.
+
+<https://w3id.org/operational-estate/shapes>
+    a owl:Ontology ;
+    owl:imports estate: ;
+    sh:declare [
+        sh:prefix "estate" ;
+        sh:namespace "https://w3id.org/operational-estate#"^^xsd:anyURI ;
+    ] .
+
+#################################################################
+# Networks
+#################################################################
+
+shape:NetworkValueShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Declared or Deployed Resource carries networkRole, region, zone, or accountZone, and at most one networkRole."@en ;
+    sh:targetSubjectsOf estate:networkRole, estate:region, estate:zone, estate:accountZone ;
+    sh:or (
+        [ sh:class estate:DeclaredResource ]
+        [ sh:class estate:DeployedResource ]
+    ) ;
+    sh:property [
+        sh:path estate:networkRole ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "network" "subnet" "connector" "exit" "entry" ) ;
+    ] , [
+        sh:path estate:region ;
+        sh:datatype xsd:string ;
+    ] , [
+        sh:path estate:zone ;
+        sh:datatype xsd:string ;
+    ] , [
+        sh:path estate:accountZone ;
+        sh:datatype xsd:string ;
+    ] .
+
+shape:DeclaredAgreementShape
+    a sh:NodeShape ;
+    rdfs:comment "A Deployed Resource carries only values of networkRole, region, zone, and accountZone that the Declared Resource it is declaredAs carries, where that carries any."@en ;
+    sh:targetClass estate:DeployedResource ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Carries a {?property} the Declared Resource it is declaredAs does not." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this ?property ?value WHERE {
+                $this estate:declaredAs ?declared ;
+                      ?property ?value .
+                FILTER (?property IN (estate:networkRole, estate:region, estate:zone, estate:accountZone))
+                FILTER EXISTS { ?declared ?property ?any }
+                FILTER NOT EXISTS { ?declared ?property ?value }
+            }""" ;
+    ] .
+
+shape:SubnetShape
+    a sh:NodeShape ;
+    rdfs:comment "A resource whose role is subnet is within at most one resource whose role is network."@en ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """SELECT ?this WHERE { ?this estate:networkRole "subnet" }""" ;
+    ] ;
+    sh:property [
+        sh:path estate:within ;
+        sh:qualifiedValueShape [ sh:path estate:networkRole ; sh:hasValue "network" ] ;
+        sh:qualifiedMaxCount 1 ;
+    ] .
+
+shape:AccountZoneShape
+    a sh:NodeShape ;
+    rdfs:comment "A resource that carries an accountZone is within a Cloud Account, directly or through declaredAs; one that is not is a warning, because its zone cannot be compared."@en ;
+    sh:targetSubjectsOf estate:accountZone ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Carries an accountZone but is within no Cloud Account, so its zone cannot be compared." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS {
+                    $this (estate:declaredAs|^estate:declaredAs)?/estate:within+ ?account .
+                    ?account a estate:CloudAccount .
+                }
+            }""" ;
+    ] .
+
+#################################################################
+# Copies
+#################################################################
+
+shape:RestoreSourceShape
+    a sh:NodeShape ;
+    rdfs:comment "What a restoresFrom ends at holds a copy: it is the target of a copiedTo, directly or through declaredAs. One that is not is a warning, because the copy it restores is not recorded."@en ;
+    sh:targetObjectsOf estate:restoresFrom ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is restored from but holds no recorded copy." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this (estate:declaredAs|^estate:declaredAs)*/^estate:copiedTo ?source }
+            }""" ;
+    ] .
+
+#################################################################
+# Environments
+#################################################################
+
+shape:EnvironmentTierShape
+    a sh:NodeShape ;
+    rdfs:comment "Only an Environment carries environmentTier, at most one, from its listed values."@en ;
+    sh:targetSubjectsOf estate:environmentTier ;
+    sh:class estate:Environment ;
+    sh:property [
+        sh:path estate:environmentTier ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "production" "staging" "development" "sandbox" ) ;
+    ] .
+
+#################################################################
+# Identity declarations
+#################################################################
+
+shape:IdentityDeclarationShape
+    a sh:NodeShape ;
+    rdfs:comment "Only an Identity is resolvedFrom, and its target is a Declared Resource. That it has at most one not invalidated is checked with the facts' provenance, as for declaredAs."@en ;
+    sh:targetSubjectsOf estate:resolvedFrom ;
+    sh:class estate:Identity ;
+    sh:property [
+        sh:path estate:resolvedFrom ;
+        sh:class estate:DeclaredResource ;
+    ] .
+
+#################################################################
+# Repository properties and names
+#################################################################
+
+shape:RepositoryPropertiesShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Repository carries hasCode, hasIaC, or hasPipelines, at most one boolean value of each."@en ;
+    sh:targetSubjectsOf estate:hasCode, estate:hasIaC, estate:hasPipelines ;
+    sh:class estate:Repository ;
+    sh:property [
+        sh:path estate:hasCode ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] , [
+        sh:path estate:hasIaC ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] , [
+        sh:path estate:hasPipelines ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] .
+
+shape:RepositorySoftwareShape
+    a sh:NodeShape ;
+    rdfs:comment "A Repository confirmed to hold no software implements nothing. One that implements an Application or Service is a warning, because the confirmation and the recorded software disagree."@en ;
+    sh:targetSubjectsOf estate:hasCode ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is confirmed to hold no software but implements an Application or Service." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:hasCode false ;
+                    estate:implements ?software .
+            }""" ;
+    ] .
+
+shape:AlternateNameShape
+    a sh:NodeShape ;
+    rdfs:comment "Only Application, Service, Environment, Service Instance, or Team carries alternateName, a string."@en ;
+    sh:targetSubjectsOf estate:alternateName ;
+    sh:or (
+        [ sh:class estate:Application ]
+        [ sh:class estate:Service ]
+        [ sh:class estate:Environment ]
+        [ sh:class estate:ServiceInstance ]
+        [ sh:class estate:Team ]
+    ) ;
+    sh:property [
+        sh:path estate:alternateName ;
+        sh:datatype xsd:string ;
+    ] .
+
+shape:SharedAlternateNameShape
+    a sh:NodeShape ;
+    rdfs:comment "Alternate names on Application, Service, Environment, and Service Instance are nonblank."@en ;
+    sh:targetClass estate:Application, estate:Service, estate:Environment, estate:ServiceInstance ;
+    sh:property [
+        sh:path estate:alternateName ;
+        sh:pattern "\\S" ;
+    ] .
+
+shape:CoreInfrastructureNameShape
+    a sh:NodeShape ;
+    rdfs:comment "A Core Infrastructure carries at most one descriptive name, a nonblank string when known."@en ;
+    sh:targetClass estate:CoreInfrastructure ;
+    sh:property [
+        sh:path estate:name ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "\\S" ;
+    ] .

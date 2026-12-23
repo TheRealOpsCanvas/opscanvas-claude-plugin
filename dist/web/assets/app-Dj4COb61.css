@@ -1,0 +1,1639 @@
+/* The confirmation surface: the rail of entries beside the step on screen. */
+
+.entries {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.is-mono {
+  font-family: var(--font-mono);
+}
+
+/* --- The rail --- */
+
+/* In view while the step beside it scrolls, scrolling on its own where it is longer than the window. */
+/*
+ * The rail runs its full length with the page rather than scrolling inside
+ * itself; its foot, with the add, stays in view at the bottom of the window.
+ */
+.rail {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.rail-count {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rail-heading {
+  margin: var(--space-2) 0 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+.rail-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.rail-entry-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail-entry-button:hover {
+  background: var(--surface-hover);
+}
+
+.rail-entry-button[aria-current="true"] {
+  border-color: var(--border-brand);
+  background: var(--surface-selected);
+}
+
+.rail-entry-button:focus-visible,
+.rail-step:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.rail-entry-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--fw-medium);
+}
+
+.rail-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral);
+}
+
+.rail-entry-button[data-state="reviewing"] .rail-dot {
+  background: var(--fg-brand);
+}
+
+.rail-entry-button[data-state="confirmed"] .rail-dot {
+  background: var(--status-success);
+}
+
+.rail-entry-button[data-state="needs_input"] .rail-dot,
+.rail-entry-button[data-state="skipped"] .rail-dot {
+  background: var(--status-warning);
+}
+
+.rail-detail {
+  padding-left: calc(10px + var(--space-2));
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.rail-entry-button[data-state="confirmed"] .rail-detail {
+  color: var(--status-success);
+}
+
+.rail-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 0 var(--space-4);
+  padding: 0 0 0 var(--space-3);
+  border-left: 2px solid var(--border-subtle);
+  list-style: none;
+}
+
+.rail-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail-step[aria-current="step"] {
+  background: var(--surface-selected);
+  font-weight: var(--fw-semibold);
+}
+
+.rail-step-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+}
+
+.rail-step-badge.is-to-decide {
+  color: var(--fg-warning);
+}
+
+.rail-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.rail-foot:empty {
+  display: none;
+}
+
+.rail-add {
+  width: 100%;
+  min-height: 44px;
+  font-size: var(--fs-body-sm);
+}
+
+.rail-foot-note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.rail-added {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-success);
+}
+
+.rail-added p {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+}
+
+/* --- The entry on screen --- */
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.entry-kind {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+.entry-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+}
+
+/* Focused only to say which entry opened, as a starting point, not as a control. */
+.entry-name:focus {
+  outline: none;
+}
+
+.entry-step-line,
+.entry-muted,
+.entry-intro {
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.entry-intro,
+.entry-muted {
+  margin: 0;
+}
+
+.entry-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.entry-pick .entry-muted {
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.entry-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  /* The error edge softened into its background, as the box warns rather than reports a failure. */
+  border: 1px solid color-mix(in srgb, var(--status-error) 35%, var(--bg-critical));
+  border-radius: var(--radius-md);
+  background: var(--bg-critical);
+}
+
+.entry-aside strong {
+  color: var(--status-error);
+}
+
+.entry-aside p {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+}
+
+/* --- Keep or Drop, Yes or No --- */
+
+.segmented {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.segmented button {
+  min-width: 56px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  border-color: var(--bg-brand-strong);
+  background: var(--bg-brand-strong);
+  color: var(--fg-on-brand);
+}
+
+.segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.segmented button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* --- Facts --- */
+
+.facts {
+  --fact-template: minmax(0, 1fr) auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-body-sm);
+}
+
+.facts-row {
+  display: grid;
+  grid-template-columns: var(--fact-template);
+}
+
+.facts-row > span {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.facts-row > .facts-what {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+}
+
+.facts-what[data-depth="1"],
+.facts-note[data-depth="1"] {
+  padding-left: var(--space-7);
+}
+
+.facts-what[data-depth="2"],
+.facts-note[data-depth="2"] {
+  padding-left: calc(var(--space-7) + var(--space-5));
+}
+
+/* Baseline, so a name in code type and a link in body type beside it sit on one line. */
+.facts-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.facts-label.is-mono {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-semibold);
+}
+
+.facts-mark {
+  flex-shrink: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-warning);
+  border-radius: var(--radius-sm);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.facts-sub {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.facts-row.is-dropped .facts-label {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.facts-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--fg-warning);
+  font-size: var(--fs-caption);
+}
+
+.facts-note.is-locked {
+  color: var(--fg-muted);
+}
+
+.facts-row.is-needed .facts-label {
+  color: var(--fg-warning);
+  font-weight: var(--fw-semibold);
+}
+
+/* A row whose sources disagree is marked along its edge, whatever is selected. */
+.facts-row.is-disagree {
+  box-shadow: inset 3px 0 0 var(--border-warning);
+}
+
+.facts-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+}
+
+.facts-sources {
+  grid-column: 1 / -1;
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+.facts-sources:empty {
+  display: none;
+}
+
+.facts-sources[data-depth="1"] {
+  padding-left: var(--space-7);
+}
+
+.facts-sources[data-depth="2"] {
+  padding-left: calc(var(--space-7) + var(--space-5));
+}
+
+.sources {
+  font-size: var(--fs-caption);
+  color: var(--fg-muted);
+}
+
+.sources summary {
+  width: max-content;
+  cursor: pointer;
+}
+
+.sources.is-disagree summary {
+  color: var(--fg-warning);
+  font-weight: var(--fw-semibold);
+}
+
+.sources-says p {
+  margin: 0;
+}
+
+.sources-says .sources-cells strong {
+  color: inherit;
+}
+
+.sources-says {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-warning);
+  border-radius: var(--radius-sm);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+  font-size: var(--fs-body-sm);
+}
+
+.sources-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources-cells strong {
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+
+/* --- Names and picks --- */
+
+.choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 320px;
+}
+
+.choice-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-brand);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice-toggle[aria-invalid="true"] {
+  border-color: var(--status-error);
+}
+
+.choice-toggle:focus-visible,
+.choice-option:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.choice-current {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.choice-nothing {
+  color: var(--fg-muted);
+}
+
+.choice-tag {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+/* Over what is below it, under its field and as wide, so opening it moves nothing on the page. */
+.choice-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  z-index: 3;
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice-option:hover {
+  background: var(--surface-hover);
+}
+
+.choice-option[aria-selected="true"] {
+  background: var(--surface-selected);
+}
+
+.choice-heading {
+  padding: var(--space-2) var(--space-3) 2px;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+.choice-option + .choice-heading,
+.choice-option + .choice-own {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.choice-own {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.choice-own input {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.choice-hint {
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.choice-toggle:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.choice-nothing.is-needed {
+  color: var(--fg-warning);
+  font-weight: var(--fw-semibold);
+}
+
+.choice-option-what,
+.choice-option-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-option-tags {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.choice-detail,
+.choice-note {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.choice-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-brand);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.facts-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.discovered-as {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+/* Centered, with even padding, so the name and its wastebasket sit in the middle of the chip. */
+.discovered-as-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+  line-height: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--fg);
+}
+
+/* Remove reads as part of the name's chip: quieter than a link, underlined only on hover. */
+.discovered-as-name .choice-link {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+
+.discovered-as-name .choice-link:hover,
+.discovered-as-name .choice-link:focus-visible {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+/* The wastebasket sized to the chip's text, and its hit area kept to the chip. */
+.discovered-as-remove {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.discovered-as-remove .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.discovered-as-name.is-removed code {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+}
+
+.same-as-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+/* On the name's line, in body type rather than the label's. */
+.same-as-link {
+  font-family: var(--font-body);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
+.same-as-link:disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.same-as-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg-inverse) 45%, transparent);
+}
+
+.same-as-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(520px, calc(100% - var(--space-6)));
+  max-height: calc(100% - var(--space-6));
+  overflow-y: auto;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.same-as-dialog h2 {
+  margin: 0;
+  font-size: var(--fs-subhead);
+}
+
+.same-as-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.same-as-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.same-as-choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.same-as-choice.is-picked {
+  border-color: var(--border-brand);
+  background: var(--surface-muted);
+}
+
+/* A target dropped in this review: listed, saying so in its label, and not one to pick. */
+.same-as-choice.is-disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.same-as-says {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.same-as-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.choice-problem {
+  margin: 0;
+  color: var(--status-error);
+  font-size: var(--fs-caption);
+}
+
+/* --- What confirming records --- */
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  list-style: none;
+  font-size: var(--fs-body-sm);
+}
+
+.changes li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.changes li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.changes-verb {
+  flex-shrink: 0;
+  width: 4.5rem;
+  font-weight: var(--fw-semibold);
+  color: var(--fg-muted);
+}
+
+.changes-verb.is-add {
+  color: var(--status-success);
+}
+
+.changes-verb.is-change {
+  color: var(--fg-warning);
+}
+
+.changes-verb.is-remove {
+  color: var(--status-error);
+}
+
+/* --- Moving on --- */
+
+/* In view while a long step scrolls, because it acts on the step just worked through. */
+.forward {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+
+.forward-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* A confirmed entry says so beside its acts rather than on a button that does nothing; the word carries it, in a color small text reads in. */
+.forward-status {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+/* Taking setting aside back is not destructive: the card's own surface, outlined. */
+.forward .forward-keep {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.forward .forward-aside {
+  border: 1px solid var(--status-error);
+  background: var(--bg-card);
+  color: var(--status-error);
+}
+
+/* --- Boxes, bands and rows --- */
+
+.entry-step-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/*
+ * A step as boxes: no row of column headings, since Keep and Drop say what
+ * the right side is. Each box is rounded on its own; nothing is clipped, so
+ * the help beside "Core Infrastructure" can reach past its box, and the box's
+ * first and last rows carry the rounding instead.
+ */
+.step-boxes {
+  --fact-template: minmax(0, 1fr) auto;
+  --step-box-radius: calc(var(--radius-md) - 1px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--fs-body-sm);
+}
+
+.step-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.step-box > :first-child,
+.step-box > :first-child .facts-row {
+  border-radius: var(--step-box-radius) var(--step-box-radius) 0 0;
+}
+
+.step-box > :last-child {
+  border-radius: 0 0 var(--step-box-radius) var(--step-box-radius);
+}
+
+/* A box's header: its kind and name on a muted ground, its first row with no rule above it. */
+.step-box > :first-child .facts-row > span {
+  border-top: 0;
+}
+
+.facts-row.is-head {
+  background: var(--surface-muted);
+}
+
+.facts-row.is-head > span {
+  min-height: 3rem;
+}
+
+/* Keep and Drop sit at the top of their row, level with its name line, however much is said under the name. */
+.step-boxes .facts-row > .facts-confirm {
+  align-items: flex-start;
+}
+
+.step-boxes .facts-row.is-head > .facts-confirm,
+.step-boxes .step-band-head > .facts-confirm {
+  align-items: center;
+}
+
+.step-boxes .facts-what {
+  min-width: 0;
+}
+
+.step-boxes .facts-label {
+  flex-wrap: wrap;
+}
+
+/* A header's source tag sits beside its name line, not under its second line. */
+.step-boxes .facts-row.is-head .facts-label {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.step-box-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.step-box-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.step-box-prefix,
+.step-box-with,
+.step-box-in {
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+}
+
+.step-box-in .facts-group-kind {
+  margin-inline: var(--space-1);
+}
+
+/* Where a box decided elsewhere is decided, where Keep and Drop would be. */
+.step-box-decided {
+  max-width: 13rem;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  text-align: right;
+}
+
+/* An Environment's band inside its Application's box. */
+.step-band-head {
+  background: var(--bg-card);
+}
+
+.step-band-head > span {
+  border-top: 1px solid var(--border);
+}
+
+.step-band-name {
+  font-weight: var(--fw-semibold);
+}
+
+.facts-group-kind {
+  color: var(--fg-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+.facts-group-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+}
+
+/* A line with no act of its own: what it is, then what is said of it, muted. */
+.facts-row.is-said .facts-label {
+  gap: var(--space-2);
+}
+
+.facts-said {
+  color: var(--fg-muted);
+}
+
+.facts-tag.is-status {
+  background: var(--bg-info);
+  color: var(--fg-brand);
+}
+
+/* The help beside "Core Infrastructure": a small round button, its definition over the page while pointed at or focused. */
+.ci-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.ci-help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  cursor: help;
+}
+
+.ci-help-button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.ci-help-tip {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-2));
+  left: calc(-1 * var(--space-3));
+  width: min(24rem, calc(100vw - 2 * var(--space-5)));
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-inverse);
+  color: var(--fg-inverse);
+  font-family: var(--font-body);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: var(--shadow-md);
+}
+
+.ci-help-tip[hidden] {
+  display: none;
+}
+
+.ci-help-tip strong {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+/* Where an Instance runs, a line under its name. */
+.runs-on-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--fs-body-sm);
+  color: var(--fg-muted);
+}
+
+.runs-on-name {
+  color: var(--fg);
+  font-weight: var(--fw-semibold);
+}
+
+.runs-on-kind {
+  font-size: var(--fs-caption);
+}
+
+.runs-on-line .choice-link:disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+
+.runs-on-needed {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+/* A line opening to what it lists: the toggle sits in its indent, before its label. */
+.step-row.has-opens,
+.fold-row {
+  position: relative;
+}
+
+.step-row-open {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-2);
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-subtle);
+  cursor: pointer;
+}
+
+.step-row-open svg {
+  transition: transform 120ms ease;
+}
+
+.step-row-open[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.step-row-open:hover {
+  background: var(--surface-hover);
+}
+
+.step-row-open:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/*
+ * A table whose rows open to the rows under them (`foldedLines`): every
+ * label is set in by the toggle's room, toggle or not, so the rows line up
+ * and each level keeps its indent, and nothing is set in further than its
+ * level; a toggle sits in that room, before its row's label.
+ */
+.is-folding {
+  --fold-room: calc(28px + var(--space-2));
+}
+
+.is-folding .facts-what[data-depth="0"],
+.is-folding .facts-note[data-depth="0"] {
+  padding-left: calc(var(--space-1) + var(--fold-room));
+}
+
+.is-folding .facts-what[data-depth="1"],
+.is-folding .facts-note[data-depth="1"] {
+  padding-left: calc(var(--space-7) + var(--fold-room));
+}
+
+.is-folding .facts-what[data-depth="2"],
+.is-folding .facts-note[data-depth="2"] {
+  padding-left: calc(var(--space-7) + var(--space-5) + var(--fold-room));
+}
+
+.is-folding .step-row-open[data-depth="0"] {
+  left: var(--space-1);
+}
+
+.is-folding .step-row-open[data-depth="1"] {
+  left: calc(var(--space-7) + var(--fold-room) - 28px - var(--space-1));
+}
+
+/* A box's or a band's toggle sits level with its heading, whatever the heading's height. */
+.step-boxes .step-row-open.is-heading {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.runs-on-change {
+  display: inline-flex;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.step-row > .facts-note {
+  padding-top: 0;
+}
+
+/* Instances built from the repository and confirmed where they are declared. */
+.entry-built-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.entry-built-from p {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+}
+
+/* --- Where an Instance runs: the dialog --- */
+
+.runs-on-dialog {
+  width: min(40rem, calc(100% - var(--space-6)));
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.runs-on-dialog h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-h3);
+}
+
+.runs-on-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: min(60vh, 36rem);
+  overflow-y: auto;
+}
+
+.runs-on-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.runs-on-group-head,
+.runs-on-kind-head {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+  text-transform: uppercase;
+}
+
+.runs-on-kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.runs-on-kind-head {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+button.runs-on-kind-head {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.runs-on-count {
+  margin-left: var(--space-1);
+  font-weight: var(--fw-regular);
+}
+
+.runs-on-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.runs-on-choice:hover {
+  background: var(--surface-hover);
+}
+
+.runs-on-choice.is-picked {
+  border-color: var(--border-brand);
+  background: var(--bg-info);
+}
+
+.runs-on-choice-what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.runs-on-choice-name code {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.runs-on-choice-detail,
+.runs-on-choice-note {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.runs-on-choice-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.runs-on-choice-tag {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-loose);
+}
+
+.runs-on-missing {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-warning);
+  color: var(--fg-warning);
+}
+
+.runs-on-fill,
+.runs-on-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-6);
+}
+
+.runs-on-new {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.runs-on-fill-row,
+.runs-on-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.runs-on-field {
+  flex: 1 1 12rem;
+}
+
+.runs-on-fill-line {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.runs-on-fixed {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+}
+
+.runs-on-fill input,
+.runs-on-new input,
+.runs-on-new select,
+.runs-on-filter {
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+  font: inherit;
+}
+
+.runs-on-inferred,
+.runs-on-will-be {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+}
+
+.runs-on-will-be code {
+  font-family: var(--font-mono);
+  color: var(--fg);
+}
+
+.runs-on-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-4) 0 var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* --- What an entry needs confirmed --- */
+
+.entry-needs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-warning);
+  border-radius: var(--radius-md);
+  background: var(--bg-warning);
+}
+
+.entry-needs p {
+  margin: 0;
+  color: var(--fg-warning);
+  font-size: var(--fs-body-sm);
+}
+
+/* --- The add --- */
+
+.review-summary.add-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(720px, calc(100vw - 2 * var(--space-5)));
+  max-height: calc(100vh - 2 * var(--space-7));
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--space-5) var(--space-6);
+}
+
+.add-dialog h2 {
+  margin: 0;
+}
+
+.add-entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.add-entry > summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.add-entry > summary::-webkit-details-marker {
+  display: none;
+}
+
+.add-entry > summary::before {
+  content: "▸";
+  color: var(--fg-muted);
+}
+
+.add-entry[open] > summary::before {
+  content: "▾";
+}
+
+.add-entry-count {
+  margin-left: auto;
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+  font-weight: 400;
+}
+
+.add-entry[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.add-entry .changes {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.add-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.discovered-as-kept {
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+/* --- An Application's Name and Environments, and adding one from the rail --- */
+
+.entry-name-input {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.entry-name-input[aria-invalid="true"] {
+  border-color: var(--status-error);
+}
+
+.entry-add-row {
+  background: var(--surface-muted);
+}
+
+/* Drawn as the mock-up draws it: a dashed outline in the brand's color, over the subtle button's own. */
+.button.rail-add-application {
+  align-self: flex-start;
+  border: 1px dashed var(--border-brand);
+  color: var(--fg-brand);
+}
+
+.entry-subheading {
+  margin: var(--space-3) 0 0;
+  font-size: 15px;
+}
+
+.rail-new-application {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rail-new-problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.rail-new-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Several nodes of one kind and one change: their count, opened to each. */
+.changes-group summary {
+  cursor: pointer;
+}
+
+.changes-each {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  list-style: disc;
+  color: var(--fg-muted);
+}
+
+.changes .changes-each li {
+  display: list-item;
+  padding: 0;
+  border-top: none;
+}

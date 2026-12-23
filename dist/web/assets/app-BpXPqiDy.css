@@ -1,0 +1,129 @@
+/* The confirmation surface: the page's shell, registration in its header, the
+ * add dialog's shell, and the name dialog. The entry review itself is styled in
+ * `entry-review.css`.
+ *
+ * Styled against semantic roles only. A page reaching for a palette value is
+ * telling you a role is missing.
+ */
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.review-muted {
+  color: var(--fg-muted);
+  font-size: var(--fs-body-sm);
+}
+
+.review-hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--fs-caption);
+}
+
+.review-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg-brand);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  cursor: pointer;
+}
+
+.review-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Registration, in the page header ─────────────────────────────────── */
+
+.registration-chip {
+  position: relative;
+}
+
+.registration-chip-toggle {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+
+.registration-chip-toggle strong {
+  color: var(--fg-brand);
+  font-weight: var(--fw-semibold);
+}
+
+/* Over the page rather than in its flow, so opening it moves nothing. */
+.registration-chip-popover {
+  position: absolute;
+  z-index: 35;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: min(26rem, 90vw);
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+/* A native checkbox scales with the font size around it, so ticks in a
+   caption row and a body row would otherwise differ. No side margins either,
+   which differ by browser: every column of boxes starts at its content edge,
+   and a line under a label's text lines up with it. */
+.review input[type="checkbox"] {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-inline: 0;
+  accent-color: var(--bg-brand);
+}
+
+.review-summary-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg-inverse) 45%, transparent);
+}
+
+.review-summary {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100% - var(--space-6)));
+  max-height: calc(100% - var(--space-6));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.review-summary-head {
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.review-summary-head h3 {
+  margin: 0 0 var(--space-1);
+}
+
+.review-summary-head p {
+  margin: 0;
+}
+
+.review-summary > .form-message {
+  margin: var(--space-3) var(--space-5) 0;
+}
+
+.review-summary-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}

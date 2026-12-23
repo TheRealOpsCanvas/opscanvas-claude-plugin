@@ -15,7 +15,7 @@ scoped, rotated and revoked, reading names and dates and never a value.
 2. **Not in code or configuration.** Is no secret in code, a Pipeline variable, or a function's or task's plain environment, judged by key names? (CIS GCP 1.18) Evidence: topology, the cited files and each trigger's `excludedVariables`; live, secrets read with values dropped.
 3. **Rotated.** Is rotation on for each secret, and was each rotated within the rotation period? Evidence: live, secrets read of rotation settings and last-rotated dates.
 4. **Scoped readers.** Can only the consuming Identity read each secret, and in Kubernetes are get and list on secrets granted to as few subjects as possible? (CIS Kubernetes 5.1.2) Evidence: live, access-policy read.
-5. **Separated by Environment.** Are Production secrets in a store or path that no lower Environment's Identity can read? Evidence: topology, `serviceInstanceRunsAs` per Environment; live, access-policy read.
+5. **Separated by Environment.** Are Production secrets in a store or path that no lower Environment's Identity can read? Evidence: topology, each Service Instance's `runsAs` per Environment; live, access-policy read.
 6. **No open leaks.** Is there no open leaked-secret alert for the repositories and accounts in scope? Evidence: live, secrets read of the alerts, names and locations only.
 7. **Unused removed.** Was every secret read within the unused window? Evidence: live, secrets read of last-accessed dates.
 8. **Cluster encryption.** Are Kubernetes secrets encrypted at rest with a key management service key? Evidence: live, cluster-config read.
@@ -44,8 +44,8 @@ scoped, rotated and revoked, reading names and dates and never a value.
 ### Blast radius
 
 - Say what each finding reaches from topology: its Environment, everything that acts as the same
-  Identity (`runsAs` and `serviceInstanceRunsAs` on the Identity's `topology_lookup`), and any
-  Production or shared infrastructure it touches (`coreInfrastructure`, `connectsTo`).
+  Identity (every `runsAs` relation on the Identity's `topology_lookup`), and any Production or
+  shared infrastructure it touches (a Core Infrastructure any relation names, `connectsTo`).
 - Use the same reach to say what a fix could break. A change that removes permissions from a role
   names every Pipeline job and workload that acts as it. Tighten lower Environments first.
 

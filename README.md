@@ -149,9 +149,9 @@ Asking Claude Code to set up OpsCanvas in your own words starts the same skill. 
 1. Looks for the usual repository folders (`~/src`, `~/dev`, `~/code`, `~/Projects`,
    `~/workspace`, `~/repos`) and asks which hold the repositories you want OpsCanvas to scan. You
    can name other folders, or none.
-2. Runs setup for the folders you confirm, as
-   `npx @opscanvas/opscanvas setup --repos <folder> --repos <folder>`, never with `sudo`. Claude
-   Code asks before it runs the command, unless you have already allowed it.
+2. Runs setup for the folders you confirm, through the package at the plugin's version, as
+   `npx @opscanvas/opscanvas@<version> setup --repos <folder> --repos <folder>`, never with
+   `sudo`. Claude Code asks before it runs the command, unless you have already allowed it.
 3. Checks that OpsCanvas answers, gives you the browser app's address, and points you to
    `find_identity` if you want OpsCanvas to read your cloud.
 
@@ -161,11 +161,23 @@ and what it proposes waits on Confirm for you to review.
 
 Run `/opscanvas:setup` again whenever you want OpsCanvas to scan more repository folders.
 
-To run setup yourself instead, run it in a terminal, where it asks the same questions:
+To run setup yourself instead, run it in a terminal, where it asks the same questions, with
+`<version>` the plugin's version as `claude plugin list` shows it:
 
 ```bash
-npx @opscanvas/opscanvas setup
+npx @opscanvas/opscanvas@<version> setup
 ```
+
+Setup brings the plugin to its own version, because the plugin's sessions read the analyze skill
+the plugin carries and the daemon setup starts names the parts of it to read. Run from a release
+newer than the plugin, setup first updates the plugin through Claude Code
+(`claude plugin update opscanvas@opscanvas --scope user`) and tells you to restart Claude Code;
+if that brings the plugin past setup's own release, setup stops there, as below. Run
+from a release older than the plugin, as an unpinned `npx` can be when it reuses a cached copy,
+setup stops before it changes anything and names the command at the plugin's version. A plugin
+installed by managed settings is not setup's to update: setup names its version for whoever
+manages Claude Code's settings. Neither is one installed at project or local scope: setup names
+its version and the `claude plugin update` command to run from that repository.
 
 If you also installed the npm package, `opscanvas setup` is the same command. Setup finds the
 plugin and leaves Claude Code's registration to it: it writes no Claude Code MCP server, hooks, or
@@ -321,6 +333,10 @@ opscanvas service restart
 gets the daemon running now, whether or not service registration exists. Run `opscanvas setup`
 again if it should also start automatically at the next login.
 
+`service restart` restarts the version you set up; it never takes up a new one. After an upgrade,
+while the service registration still names the previous version's binary, it refuses, changes
+nothing, and names `opscanvas setup`, which is what takes up a new version.
+
 ## Upgrade
 
 ### macOS and Linux
@@ -335,7 +351,26 @@ opscanvas setup
 Running setup is required. It removes old fixed Local/Team MCP and discovery-hook startup
 arguments, preserves Team data and saved chat choices, and updates owned native adapters.
 Reconnect the OpsCanvas MCP server or restart the harness afterward. It also replaces the daemon that is still
-serving the previous version.
+serving the previous version, and brings the Claude Code plugin, if you installed it, to the same
+version.
+
+Start a new harness session after setup. A session left open across the upgrade still holds the
+previous version's analyze skill, so OpsCanvas refuses to prepare analysis for it and says to
+start a new session.
+
+### The Claude Code plugin
+
+Update the plugin, restart Claude Code, and run `/opscanvas:setup` again in a new session:
+
+```bash
+claude plugin update opscanvas@opscanvas --scope user
+```
+
+Setup is what replaces the daemon still serving the previous version. Until it runs, the plugin's
+sessions refuse that daemon and name the setup command at the plugin's version. Running setup at a
+newer release first works too: setup updates the plugin itself. A plugin from before the analyze
+skill carried the extraction guidance is refused by the daemon instead, which names its own
+version: update the plugin to it, or run setup at it, then start a new session.
 
 ### Windows
 
@@ -407,7 +442,16 @@ mirror configured through `OPERATOR_BINARY_BASE_URL`.
 ### An upgrade still runs the old version
 
 Run `opscanvas setup` after the npm installation. Setup replaces the running daemon; npm
-installation alone does not.
+installation alone does not, and neither does `opscanvas service restart`, which refuses until
+setup has run at the new version.
+
+### Analysis is refused: the daemon runs another version
+
+OpsCanvas prepares analysis only when the daemon is the same version as the session's analyze
+skill. The refusal names setup at the daemon's version. Run it if setup has not run at that
+version, which also brings the Claude Code plugin to it, then start a new harness session so it
+loads the skill of that version. A session started before the upgrade is told to start a new
+one.
 
 ## Uninstall
 

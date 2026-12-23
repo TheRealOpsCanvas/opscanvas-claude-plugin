@@ -12,7 +12,7 @@ the scorecard. Every check reads configuration; none sends traffic to an endpoin
 
 ## Checklist
 
-1. **Front doors only.** Is everything reachable from outside a front door topology names, such as a public load balancer or a content delivery distribution? Evidence: live, network-exposure read, against the `cloudResources` from `topology_lookup` and `topology_list`.
+1. **Front doors only.** Is everything reachable from outside a front door topology names, such as a public load balancer or a content delivery distribution? Evidence: live, network-exposure read, against the Cloud Resources `topology_lookup` and `topology_list` name.
 2. **No open admin ports.** Is no SSH, RDP, database or other administrative port open to 0.0.0.0/0 or ::/0, and does the default network rule set deny all traffic? (CIS AWS 5.3 to 5.5) Evidence: live, network-exposure read.
 3. **No public storage.** Is account-wide public access blocking on, and does no bucket or container grant anonymous or all-users access unless topology names it as serving content? (CIS AWS 2.1.4; CIS GCP 5.1) Evidence: live, network-exposure read.
 4. **Private databases.** Is every managed database not publicly accessible, with no rule authorizing 0.0.0.0/0? (CIS AWS 2.2.3) Evidence: live, network-exposure read.
@@ -47,8 +47,8 @@ the scorecard. Every check reads configuration; none sends traffic to an endpoin
 ### Blast radius
 
 - Say what each finding reaches from topology: its Environment, everything that acts as the same
-  Identity (`runsAs` and `serviceInstanceRunsAs` on the Identity's `topology_lookup`), and any
-  Production or shared infrastructure it touches (`coreInfrastructure`, `connectsTo`).
+  Identity (every `runsAs` relation on the Identity's `topology_lookup`), and any Production or
+  shared infrastructure it touches (a Core Infrastructure any relation names, `connectsTo`).
 - Use the same reach to say what a fix could break. A change that removes permissions from a role
   names every Pipeline job and workload that acts as it. Tighten lower Environments first.
 

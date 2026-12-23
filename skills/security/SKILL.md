@@ -16,8 +16,8 @@ say what each fix reaches and could break, and order the fixes into a plan.
    whether the account holds regulated data and, if so, which framework applies.
 2. Read the provider's own findings for the scope. When the practitioner also has an export from
    another tool, map it as [`triage-findings`](../triage-findings/SKILL.md) does and rank both together.
-3. List the Identities in play: the workload's from `serviceInstanceRunsAs`, each deploy job's from
-   `runsAs`. Read each one's policy, trust and last use. Look for wildcards, escalation paths,
+3. List the Identities in play: the workload's from its Service Instance's `runsAs`, each deploy
+   job's from its Pipeline's `runsAs`. Read each one's policy, trust and last use. Look for wildcards, escalation paths,
    trust wider than what assumes it, unused permissions and long-lived keys. Build the access map.
 4. Read what is reachable from outside and compare it with the front doors topology names. Build
    the exposure map.
@@ -63,8 +63,8 @@ say what each fix reaches and could break, and order the fixes into a plan.
 ### Blast radius
 
 - Say what each finding reaches from topology: its Environment, everything that acts as the same
-  Identity (`runsAs` and `serviceInstanceRunsAs` on the Identity's `topology_lookup`), and any
-  Production or shared infrastructure it touches (`coreInfrastructure`, `connectsTo`).
+  Identity (every `runsAs` relation on the Identity's `topology_lookup`), and any Production or
+  shared infrastructure it touches (a Core Infrastructure any relation names, `connectsTo`).
 - Use the same reach to say what a fix could break. A change that removes permissions from a role
   names every Pipeline job and workload that acts as it. Tighten lower Environments first.
 
@@ -120,7 +120,7 @@ say what each fix reaches and could break, and order the fixes into a plan.
   fix (one base image or module behind many findings), findings outside the confirmed estate,
   exceptions (owner, reason, expiry), and findings not checked live.
 - **Hardening plan**: Now, Next and Later. Each item is the change, its file, what it closes, what
-  it could break (from `runsAs`, `serviceInstanceRunsAs` and the edges), and whose approval it needs.
+  it could break (from the `runsAs` relations and the others), and whose approval it needs.
 - **Exposure map**: each public thing, whether topology names it as a front door, its ports and
   address ranges, TLS, authentication in front (live or said by), and a verdict: intended,
   unmanaged or drift.

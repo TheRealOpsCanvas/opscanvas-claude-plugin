@@ -13,7 +13,7 @@ point-in-time audit), the change control in their own words, and how emergency c
 
 ## Checklist
 
-1. **Confirmed path.** Does every Production Service Instance deploy only through a confirmed Pipeline? Evidence: topology, `deployments` in each `topology_lookup`.
+1. **Confirmed path.** Does every Production Service Instance deploy only through a confirmed Pipeline? Evidence: topology, the `deploys` relations in each `topology_lookup`.
 2. **Infrastructure path.** Do the Terraform roots under Production change only through a reviewed Pipeline? Evidence: topology, `topology_list` of Pipelines scoped to each Core Infrastructure; live `pipeline-runs`.
 3. **Separation of duties.** Did every Production change in the period have an approver other than its author, and can no one, admins included, bypass that? Evidence: live `pipeline-runs`, branch protection and reviews.
 4. **Full population.** Does the period's count of Production deploys reconcile with the Pipeline's own run count, with any difference explained? Evidence: live `deploy-history` against `pipeline-runs`.

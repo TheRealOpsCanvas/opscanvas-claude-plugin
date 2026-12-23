@@ -4,7 +4,7 @@
   "author": {
     "name": "OpsCanvas"
   },
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Cloud estate for your agents",
   "license": "GPL-3.0-only",
   "repository": "https://github.com/TheRealOpsCanvas/opscanvas-claude-plugin",

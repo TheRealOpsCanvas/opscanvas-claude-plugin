@@ -19,7 +19,7 @@ in the estate, on whether a change can reach Production only by the intended, re
 6. **No untrusted code with secrets.** Does no privileged pull-request or follow-on trigger check out the pull request's code, and is no event field (a title, a branch name) expanded inside a shell step? (OpenSSF Scorecard Dangerous-Workflow; OWASP CICD-SEC-4) Evidence: topology, the Pipeline file and its `triggers`.
 7. **Least token.** Is the Pipeline's default token read-only, with write granted per job? (OpenSSF Scorecard Token-Permissions) Evidence: topology, the Pipeline file; live, pipeline-runs read of the repository default.
 8. **Scoped runners.** Does no self-hosted runner serve a public repository, and are runner groups limited to the repositories that need them? Evidence: live, pipeline-runs read.
-9. **Provenance.** Does Production run, by digest, an image the Pipeline built, with provenance recorded, from a registry whose tags cannot be overwritten? (OWASP CICD-SEC-9) Evidence: topology, the Pipeline's `builds` and `deliveries`; live, workload-state read.
+9. **Provenance.** Does Production run, by digest, an image the Pipeline built, with provenance recorded, from a registry whose tags cannot be overwritten? (OWASP CICD-SEC-9) Evidence: topology, the Pipeline's `builds` and `deliversTo` relations; live, workload-state read.
 
 ## Rating rules for this assessment
 
@@ -44,8 +44,8 @@ in the estate, on whether a change can reach Production only by the intended, re
 ### Blast radius
 
 - Say what each finding reaches from topology: its Environment, everything that acts as the same
-  Identity (`runsAs` and `serviceInstanceRunsAs` on the Identity's `topology_lookup`), and any
-  Production or shared infrastructure it touches (`coreInfrastructure`, `connectsTo`).
+  Identity (every `runsAs` relation on the Identity's `topology_lookup`), and any Production or
+  shared infrastructure it touches (a Core Infrastructure any relation names, `connectsTo`).
 - Use the same reach to say what a fix could break. A change that removes permissions from a role
   names every Pipeline job and workload that acts as it. Tighten lower Environments first.
 
